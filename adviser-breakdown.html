@@ -1,189 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Why this match?</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #f3f4f6;
-            margin: 0;
-            color: #1f2937;
-        }
-        .navbar {
-            background-color: #4338ca;
-            color: white;
-            padding: 15px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .navbar h2 {
-            margin: 0;
-            color: #ffffff;
-            font-size: 20px;
-        }
-        .back-btn {
-            background-color: transparent;
-            color: white;
-            border: 1px solid rgba(255,255,255,0.5);
-            padding: 8px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 14px;
-        }
-        .back-btn:hover {
-            background-color: rgba(255,255,255,0.1);
-        }
-        .container {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 40px 20px;
-        }
-        .card {
-            background-color: white;
-            padding: 24px;
-            border: 1px solid #e5e7eb;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            border-radius: 8px;
-        }
-        .rank-lbl {
-            font-size: 11px;
-            font-weight: 700;
-            color: #9ca3af;
-            text-transform: uppercase;
-        }
-        .header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: start;
-            margin-bottom: 20px;
-            padding-bottom: 20px;
-            border-bottom: 2px solid #f3f4f6;
-        }
-        .adv-name {
-            font-size: 22px;
-            font-weight: 700;
-            margin: 4px 0;
-            color: #111827;
-        }
-        .adv-load {
-            font-size: 13px;
-            color: #6b7280;
-            margin: 0;
-        }
-        .score-pct {
-            font-size: 28px;
-            font-weight: 800;
-            color: #4338ca;
-            text-align: right;
-        }
-        .badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 9999px;
-            font-size: 12px;
-            font-weight: 600;
-            background-color: #dcfce7;
-            color: #14532d;
-            margin-top: 8px;
-        }
-        .badge.red {
-            background-color: #fee2e2;
-            color: #7f1d1d;
-        }
-        .adviser-photo {
-            width: 88px;
-            height: 88px;
-            border-radius: 50%;
-            background-color: #eef2ff;
-            border: 1px solid #c7d2fe;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            font-weight: 700;
-            color: #4338ca;
-            flex-shrink: 0;
-        }
-        .breakdown-chart-wrap {
-            position: relative;
-            height: 260px;
-            margin-bottom: 20px;
-        }
-        .breakdown-row {
-            margin-bottom: 14px;
-        }
-        .breakdown-row:last-child {
-            margin-bottom: 0;
-        }
-        .breakdown-label {
-            display: flex;
-            justify-content: space-between;
-            font-size: 13px;
-            color: #4b5563;
-            margin-bottom: 4px;
-        }
-        .breakdown-label .pts {
-            color: #4338ca;
-            font-weight: 700;
-        }
-        .breakdown-note {
-            font-size: 12px;
-            color: #9ca3af;
-            margin-top: 16px;
-            border-top: 1px dashed #e5e7eb;
-            padding-top: 12px;
-        }
-        .legend-dot {
-            display: inline-block;
-            width: 9px;
-            height: 9px;
-            border-radius: 2px;
-            margin-right: 6px;
-        }
-        .select-adv-btn {
-            width: 100%;
-            background-color: #10b981;
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 14px;
-            margin-top: 24px;
-        }
-        .select-adv-btn:hover {
-            background-color: #059669;
-        }
-        .status-msg {
-            text-align: center;
-            color: #9ca3af;
-            font-style: italic;
-            padding: 40px 0;
-        }
-    </style>
-</head>
-<body>
-
-    <div class="navbar">
-        <h2>Why this match?</h2>
-        <button class="back-btn" onclick="goBack()">← Back to results</button>
-    </div>
-
-    <div class="container">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Why this match? | SKILLSYNC</title><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="app.css"></head><body class="workspace antialiased"><div class="app-shell">
+<aside id="workspace-sidebar" class="sidebar" tabindex="-1"><div class="sidebar-brand-row"><a href="student_dashboard.html" class="sidebar-brand"><img src="assets/logo.png" alt=""> <span>SKILLSYNC</span></a><button type="button" class="sidebar-collapse-toggle" data-sidebar-collapse><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><button type="button" class="button button-secondary sidebar-close" data-sidebar-close>Close</button></div>
+<p class="sidebar-caption">Student Workspace</p><nav class="sidebar-navigation"><div class="nav-group"><a href="student_dashboard.html" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1" /><rect x="13" y="3" width="8" height="5" rx="1" /><rect x="13" y="10" width="8" height="11" rx="1" /><rect x="3" y="13" width="8" height="8" rx="1" /></svg><span class="nav-label">Dashboard</span></a><a href="index.html" class="nav-item active"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></svg><span class="nav-label">Research Proposals</span></a><a href="#" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16l2 11v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4z" /><path d="M2 15h6l2 3h4l2-3h6" /></svg><span class="nav-label">Adviser Requests</span></a><a href="#" class="nav-item" data-open-modal="all-assignments-modal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="18" rx="2" /><path d="M9 4.5h6a1.5 1.5 0 0 0-1.5-1.5h-3A1.5 1.5 0 0 0 9 4.5zM8 13l2.5 2.5L16 10" /></svg><span class="nav-label">Adviser Assignments</span></a></div><div class="nav-group"><p class="nav-group-label">Profile</p><a href="#" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg><span class="nav-label">Student Profile</span></a></div><div class="nav-group nav-account"><a href="#" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.4.8l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.4-.8l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.6l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.4-.8l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.4.8l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.6z" transform="translate(-1 -2)" /></svg><span class="nav-label">Account Settings</span></a><button type="button" class="nav-item nav-logout" data-logout><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg><span class="nav-label">Logout</span></button></div></nav><p class="sidebar-footer">Research Adviser Recommendation System</p></aside><div class="sidebar-overlay" data-sidebar-overlay hidden></div>
+<div class="app-main"><header class="topbar topbar-hero" style="--hero-photo:url('assets/hero.jpg')"><div class="topbar-heading"><button type="button" class="button button-secondary menu-toggle" data-sidebar-toggle>&#9776; <span data-sidebar-toggle-label>Menu</span></button><div class="hero-welcome"><span class="user-avatar hero-avatar"><span class="user-avatar-initials"></span><span class="user-avatar-badge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 10 10-5 10 5-10 5zM6 12v5c3.5 3 8.5 3 12 0v-5M22 10v6" /></svg></span></span><div class="hero-text"><p class="hero-kicker">Welcome back,</p><p class="hero-name"></p><p class="hero-tagline">Dream. Learn. Achieve.</p></div></div></div>
+<details class="account-menu" data-dropdown><summary class="account-trigger"><span class="user-avatar account-avatar"><span class="user-avatar-initials"></span></span><span class="account-name"></span><span class="account-role">Student</span><span class="account-mobile-label">Account</span><svg class="account-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div class="account-panel"><div class="account-panel-header"><p class="font-semibold"></p><p class="mt-1 text-sm text-gray-500">Student</p></div><a href="#">Profile</a><a href="#">Settings</a><button type="button" data-logout>Logout</button></div></details></header>
+<main class="page-content has-hero feature-main"><header class="workspace-page-header"><div class="page-title"><h1>Why this match?</h1></div></header><div class="page-section active"><div class="feature">
+<p><button type="button" class="button button-secondary" onclick="goBack()">&larr; Back to results</button></p>
+<div class="container">
         <div class="card" id="breakdownCard">
             <p class="status-msg">Loading adviser breakdown...</p>
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-    <script>
-        const BREAKDOWN_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100'];
+    
+    
+
+</div></div></main></div></div><dialog id="all-assignments-modal" class="list-modal"><div class="list-modal-header"><h2>All Assignments <span class="list-modal-count">(0)</span></h2><button type="button" class="button button-secondary" data-close-modal>Close</button></div><div class="list-modal-body"></div></dialog><script>const PAGE_ROLE = "student";</script>
+<script src="shell.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+        const BREAKDOWN_COLORS = ['#1d3f9e', '#eb6834', '#1baf7a', '#eda100'];
 
         function goBack() {
             window.location.href = 'index.html';
@@ -225,7 +60,7 @@
                         We couldn't find that adviser's data. This usually happens if the page was
                         opened directly rather than from your results list.
                     </p>
-                    <button class="select-adv-btn" style="background-color:#4338ca;" onclick="goBack()">Back to results</button>
+                    <button class="select-adv-btn" style="background-color:#0b1f55;" onclick="goBack()">Back to results</button>
                 `;
                 return;
             }
@@ -364,5 +199,5 @@
 
         render();
     </script>
-</body>
-</html>
+<script src="dashboard.js"></script>
+</body></html>

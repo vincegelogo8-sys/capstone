@@ -7,6 +7,8 @@ import json
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from typing import List, Dict
+from admin_routes import build_admin_router, create_session
+from dashboard_routes import build_dashboard_router
 
 app = FastAPI(title="IT/IS Domain-Specific Skills Recommendation Engine")
 
@@ -19,6 +21,9 @@ def get_db_connection():
         host="127.0.0.1", user="root", password="",
         database="capstone_matcher_db", cursorclass=pymysql.cursors.DictCursor
     )
+
+app.include_router(build_admin_router(get_db_connection))
+app.include_router(build_dashboard_router(get_db_connection))
 
 # --- REQUEST/RESPONSE DATA MODELS ---
 class LoginRequest(BaseModel):
@@ -92,7 +97,7 @@ async def signup(user_data: SignupRequest):
                 if cursor.fetchone(): raise HTTPException(status_code=400, detail="Username taken.")
                 associated_id = None
                 if user_data.role == 'teacher':
-                    cursor.execute("INSERT INTO advisers (name, current_slots, max_slots) VALUES (%s, 0, 5)", (f"Prof. {user_data.username.title()}",))
+                    cursor.execute("INSERT INTO advisers (name, expertise, current_slots, max_slots) VALUES (%s, '', 0, 5)", (f"Prof. {user_data.username.title()}",))
                     associated_id = cursor.lastrowid
                 cursor.execute("INSERT INTO users (username, password, role, associated_id) VALUES (%s, %s, %s, %s)", (user_data.username, user_data.password, user_data.role, associated_id))
                 connection.commit()
@@ -106,7 +111,7 @@ async def login(credentials: LoginRequest):
         with connection:
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "SELECT username, role, associated_id FROM users WHERE username = %s AND password = %s",
+                    "SELECT id, username, role, associated_id FROM users WHERE username = %s AND password = %s",
                     (credentials.username, credentials.password)
                 )
                 user = cursor.fetchone()
@@ -114,7 +119,9 @@ async def login(credentials: LoginRequest):
                     raise HTTPException(status_code=401, detail="Invalid credentials")
                 
                 # Corrected clean return dictionary configuration
+                token = create_session(user["id"])
                 return {
+                    "token": token,
                     "status": "success",
                     "username": user["username"],
                     "role": user["role"],

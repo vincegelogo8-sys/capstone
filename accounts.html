@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Accounts | SKILLSYNC</title><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="app.css"></head><body class="workspace antialiased"><div class="app-shell">
+<aside id="workspace-sidebar" class="sidebar" tabindex="-1"><div class="sidebar-brand-row"><a href="admin_dashboard.html" class="sidebar-brand"><img src="assets/logo.png" alt=""> <span>SKILLSYNC</span></a><button type="button" class="sidebar-collapse-toggle" data-sidebar-collapse><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><button type="button" class="button button-secondary sidebar-close" data-sidebar-close>Close</button></div>
+<p class="sidebar-caption">Admin Workspace</p><nav class="sidebar-navigation"><div class="nav-group"><a href="admin_dashboard.html" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1" /><rect x="13" y="3" width="8" height="5" rx="1" /><rect x="13" y="10" width="8" height="11" rx="1" /><rect x="3" y="13" width="8" height="8" rx="1" /></svg><span class="nav-label">Dashboard</span></a><a href="#" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></svg><span class="nav-label">Research Proposals</span></a><a href="#" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16l2 11v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4z" /><path d="M2 15h6l2 3h4l2-3h6" /></svg><span class="nav-label">Adviser Requests</span></a><a href="#" class="nav-item" data-open-modal="all-assignments-modal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="18" rx="2" /><path d="M9 4.5h6a1.5 1.5 0 0 0-1.5-1.5h-3A1.5 1.5 0 0 0 9 4.5zM8 13l2.5 2.5L16 10" /></svg><span class="nav-label">Adviser Assignments</span></a><a href="#" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg><span class="nav-label">History</span></a></div><div class="nav-group"><p class="nav-group-label">Management</p><a href="accounts.html" class="nav-item active"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg><span class="nav-label">Accounts</span></a><a href="accounts.html#teacher" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" /></svg><span class="nav-label">Advisory Limits</span></a></div><div class="nav-group nav-account"><a href="#" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.4.8l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.4-.8l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.6l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.4-.8l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.4.8l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.6z" transform="translate(-1 -2)" /></svg><span class="nav-label">Account Settings</span></a><button type="button" class="nav-item nav-logout" data-logout><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg><span class="nav-label">Logout</span></button></div></nav><p class="sidebar-footer">Research Adviser Recommendation System</p></aside><div class="sidebar-overlay" data-sidebar-overlay hidden></div>
+<div class="app-main"><header class="topbar topbar-hero" style="--hero-photo:url('assets/hero.jpg')"><div class="topbar-heading"><button type="button" class="button button-secondary menu-toggle" data-sidebar-toggle>&#9776; <span data-sidebar-toggle-label>Menu</span></button><div class="hero-welcome"><span class="user-avatar hero-avatar"><span class="user-avatar-initials"></span><span class="user-avatar-badge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.4.8l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.4-.8l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.6l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.4-.8l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.4.8l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.6z" transform="translate(-1 -2)" /></svg></span></span><div class="hero-text"><p class="hero-kicker">Welcome back,</p><p class="hero-name"></p><p class="hero-tagline">Manage the system and keep ISATU connected.</p></div></div></div>
+<details class="account-menu" data-dropdown><summary class="account-trigger"><span class="user-avatar account-avatar"><span class="user-avatar-initials"></span></span><span class="account-name"></span><span class="account-role">Admin</span><span class="account-mobile-label">Account</span><svg class="account-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div class="account-panel"><div class="account-panel-header"><p class="font-semibold"></p><p class="mt-1 text-sm text-gray-500">Admin</p></div><a href="#">Settings</a><button type="button" data-logout>Logout</button></div></details></header>
+<main class="page-content has-hero feature-main"><header class="workspace-page-header"><div class="page-title"><h1>Accounts</h1></div></header><div class="page-section active"><div class="feature">
+<div class="container">
+        <div class="tabs">
+            <button id="tabStudent" onclick="showTab('student')">Students</button>
+            <button id="tabTeacher" onclick="showTab('teacher')">Advisers</button>
+        </div>
+        <div class="card">
+            <div class="toolbar">
+                <input id="search" placeholder="Search accounts" oninput="render()">
+                <button id="addBtn" onclick="openForm()"></button>
+            </div>
+            <p id="message" role="status"></p>
+            <div class="table-wrap"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+        </div>
+    </div>
+
+    <dialog id="dialog">
+        <form id="form">
+            <h3 id="formTitle" style="margin-top:0;"></h3>
+            <div id="adviserFields">
+                <label for="name">Full name</label><input id="name" maxlength="255">
+                <label for="maxSlots">Maximum slots</label><input id="maxSlots" type="number" min="1" max="100">
+            </div>
+            <label for="username">Username</label><input id="username" maxlength="50" required>
+            <label for="password" id="passwordLabel"></label><input id="password" type="password" maxlength="255" autocomplete="new-password">
+            <p id="formError"></p>
+            <div class="dialog-btns">
+                <button type="button" class="button button-secondary" onclick="dialog.close()">Cancel</button>
+                <button type="submit">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    
+
+</div></div></main></div></div><dialog id="all-assignments-modal" class="list-modal"><div class="list-modal-header"><h2>All Assignments <span class="list-modal-count">(0)</span></h2><button type="button" class="button button-secondary" data-close-modal>Close</button></div><div class="list-modal-body"></div></dialog><script>const PAGE_ROLE = "admin";</script>
+<script src="shell.js"></script>
+<script>
+        const API = 'http://localhost:8000/api/admin';
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
+
+        const $ = id => document.getElementById(id);
+        const dialog = $('dialog');
+        let accounts = { students: [], advisers: [] };
+        let tab = 'student';
+        let editing = null;
+
+        async function api(path, method = 'GET', body) {
+            const response = await fetch(API + path, {
+                method,
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: body ? JSON.stringify(body) : undefined
+            }).catch(() => { throw new Error('Cannot reach the server. Is it running?'); });
+            if (response.status === 401) { logout(); }
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Request failed.');
+            return data;
+        }
+
+        function say(text, isError = false) {
+            $('message').textContent = text;
+            $('message').style.color = isError ? '#dc2626' : '#047857';
+        }
+
+        async function load() {
+            try { accounts = await api('/accounts'); render(); }
+            catch (error) { say(error.message, true); }
+        }
+
+        function showTab(role) { tab = role; $('search').value = ''; say(''); render(); }
+
+        // textContent keeps names typed by users from being run as HTML.
+        function cell(row, text, tag = 'td') {
+            const element = document.createElement(tag);
+            element.textContent = text;
+            row.appendChild(element);
+            return element;
+        }
+
+        function actionButton(parent, label, style, onClick) {
+            const button = document.createElement('button');
+            button.textContent = label;
+            button.className = style;
+            button.onclick = onClick;
+            parent.appendChild(button);
+        }
+
+        function render() {
+            const isStudent = tab === 'student';
+            $('tabStudent').className = isStudent ? 'active' : '';
+            $('tabTeacher').className = isStudent ? '' : 'active';
+            $('addBtn').textContent = isStudent ? '+ Add student' : '+ Add adviser';
+
+            const header = document.createElement('tr');
+            (isStudent ? ['Username', 'Chosen adviser', 'Project title', ''] : ['Name', 'Username', 'Slots used', ''])
+                .forEach(text => cell(header, text, 'th'));
+            $('head').replaceChildren(header);
+            $('rows').replaceChildren();
+
+            const query = $('search').value.toLowerCase();
+            const list = (isStudent ? accounts.students : accounts.advisers)
+                .filter(a => `${a.username} ${a.name || ''} ${a.adviser_name || ''}`.toLowerCase().includes(query));
+
+            list.forEach(account => {
+                const row = document.createElement('tr');
+                if (isStudent) {
+                    cell(row, account.username);
+                    cell(row, account.adviser_name || 'None yet');
+                    cell(row, account.project_title || '-');
+                } else {
+                    cell(row, account.name);
+                    cell(row, account.username);
+                    cell(row, `${account.current_slots} / ${account.max_slots}`);
+                }
+                const actions = cell(row, '');
+                actions.className = 'actions';
+                actionButton(actions, 'Edit', '', () => openForm(account));
+                if (isStudent && account.assignment_id) actionButton(actions, 'Unlock adviser', 'gray', () => unlock(account));
+                actionButton(actions, 'Delete', 'red', () => remove(account));
+                $('rows').appendChild(row);
+            });
+            if (!list.length) {
+                const row = document.createElement('tr');
+                cell(row, 'No accounts found.').colSpan = 4;
+                $('rows').appendChild(row);
+            }
+        }
+
+        function openForm(account = null) {
+            editing = account;
+            const isAdviser = tab === 'teacher';
+            $('form').reset();
+            $('formError').textContent = '';
+            $('formTitle').textContent = `${account ? 'Edit' : 'Add'} ${isAdviser ? 'adviser' : 'student'}`;
+            $('adviserFields').hidden = !isAdviser;
+            $('name').required = $('maxSlots').required = isAdviser;
+            $('maxSlots').disabled = !isAdviser;
+            $('name').value = account?.name || '';
+            $('maxSlots').value = account?.max_slots || 5;
+            $('username').value = account?.username || '';
+            $('password').required = !account;
+            $('passwordLabel').textContent = account ? 'New password (leave blank to keep)' : 'Password';
+            dialog.showModal();
+        }
+
+        $('form').addEventListener('submit', async event => {
+            event.preventDefault();
+            const body = {
+                username: $('username').value,
+                password: $('password').value || null,
+                name: $('name').value,
+                max_slots: tab === 'teacher' ? Number($('maxSlots').value) : 5
+            };
+            try {
+                await api(`/accounts/${tab}${editing ? '/' + editing.id : ''}`, editing ? 'PUT' : 'POST', body);
+                dialog.close();
+                say('Account saved.');
+                load();
+            } catch (error) { $('formError').textContent = error.message; }
+        });
+
+        async function run(path, doneMessage) {
+            try { await api(path, 'DELETE'); say(doneMessage); load(); }
+            catch (error) { say(error.message, true); }
+        }
+
+        function unlock(account) {
+            if (confirm(`Remove ${account.username}'s adviser choice so they can choose again?`))
+                run(`/accounts/student/${account.id}/assignment`, 'Adviser choice removed.');
+        }
+
+        function remove(account) {
+            const warning = tab === 'teacher'
+                ? `Delete adviser ${account.name}? Their skill ratings are erased and assigned students must choose again.`
+                : `Delete student ${account.username}? Their adviser choice is removed too.`;
+            if (confirm(warning + ' This cannot be undone.')) run(`/accounts/${tab}/${account.id}`, 'Account deleted.');
+        }
+
+        if (location.hash === '#teacher') tab = 'teacher';
+        window.addEventListener('hashchange', () => showTab(location.hash === '#teacher' ? 'teacher' : 'student'));
+        if (token) { render(); load(); }
+    </script>
+<script src="dashboard.js"></script>
+</body></html>
