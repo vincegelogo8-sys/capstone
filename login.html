@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Login</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background-color: #f3f4f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .login-card { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
+        h1 { color: #4338ca; margin-bottom: 24px; font-size: 24px; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; font-size: 14px; font-weight: 600; color: #4b5563; margin-bottom: 6px; }
+        input { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; }
+        .toggle-container { display: flex; align-items: center; gap: 8px; margin-top: 8px; text-align: left; }
+        .toggle-container input { width: auto; cursor: pointer; }
+        .toggle-container label { display: inline; font-size: 13px; color: #6b7280; font-weight: normal; cursor: pointer; }
+        button { width: 100%; background-color: #4338ca; color: white; border: none; padding: 12px; font-size: 16px; font-weight: 600; border-radius: 6px; cursor: pointer; margin-top: 15px; }
+        button:hover { background-color: #3730a3; }
+        .error-banner { color: #dc2626; font-size: 14px; margin-top: 15px; display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <h1>Portal Login</h1>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="username" placeholder="Enter your username" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter your password" required>
+                <!-- New Unhide Password Toggle -->
+                <div class="toggle-container">
+                    <input type="checkbox" id="showPasswordCheckbox" onclick="togglePasswordVisibility()">
+                    <label for="showPasswordCheckbox">Show Password</label>
+                </div>
+            </div>
+            <button type="submit">Sign In</button>
+            <div id="errorMsg" class="error-banner">Invalid credentials. Please try again.</div>
+            <div style="margin-top: 20px; font-size: 14px; color: #6b7280;">
+                New user? <a href="signup.html" style="color: #4338ca; text-decoration: none; font-weight: 600;">Create an account here</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Password Visibility Toggle Logic
+        function togglePasswordVisibility() {
+            const passwordField = document.getElementById('password');
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+            } else {
+                passwordField.type = 'password';
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorMsg = document.getElementById('errorMsg');
+            errorMsg.style.display = 'none';
+
+            const payload = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value
+            };
+
+            try {
+                const response = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error("Unauthorized");
+                
+                const data = await response.json();
+                
+                localStorage.setItem('user_role', data.role);
+                localStorage.setItem('username', data.username);
+                localStorage.setItem('associated_id', data.associated_id);
+
+                if (data.role === 'student') {
+                    window.location.href = 'index.html';
+                } else if (data.role === 'teacher') {
+                    window.location.href = 'teacher_dashboard.html';
+                }
+                
+            } catch (error) {
+                errorMsg.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

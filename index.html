@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Adviser Recommendation System</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            color: #1f2937;
+        }
+        .navbar {
+            background-color: #4338ca;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .navbar h2 {
+            margin: 0;
+            color: #ffffff;
+            font-size: 20px;
+        }
+        .logout-btn {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .logout-btn:hover {
+            background-color: #dc2626;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        h1 {
+            color: #4338ca;
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        @media(min-width: 992px) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .card {
+            background-color: white;
+            padding: 24px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border-radius: 8px;
+        }
+        h2 {
+            font-size: 20px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #374151;
+            border-bottom: 2px solid #f3f4f6;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 6px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        button[type="submit"] {
+            width: 100%;
+            background-color: #4338ca;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        #refreshBtn {
+            background-color: transparent;
+            color: #4338ca;
+            border: 1px solid #c7d2fe;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        #refreshBtn:hover {
+            background-color: #eef2ff;
+        }
+        .result-item {
+            padding: 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            background-color: #f9fafb;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .result-item.available {
+            background-color: #f5f3ff;
+            border-color: #ddd6fe;
+        }
+        .result-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+        .rank-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: #9ca3af;
+            text-transform: uppercase;
+        }
+        .adv-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 4px 0;
+            color: #111827;
+        }
+        .adv-load {
+            font-size: 13px;
+            color: #6b7280;
+            margin: 0;
+        }
+        .score-pct {
+            font-size: 24px;
+            font-weight: 800;
+            color: #4338ca;
+            text-align: right;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: #dcfce7;
+            color: #14532d;
+        }
+        .badge.red {
+            background-color: #fee2e2;
+            color: #7f1d1d;
+        }
+        .select-adv-btn {
+            width: 100%;
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .select-adv-btn:hover {
+            background-color: #059669;
+        }
+        .lock-card {
+            background-color: #ecfdf5;
+            border: 2px solid #a7f3d0;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            max-width: 600px;
+            margin: 40px auto;
+        }
+        .status-msg {
+            text-align: center;
+            color: #9ca3af;
+            font-style: italic;
+            padding: 40px 0;
+        }
+        .why-toggle {
+            width: 100%;
+            background-color: transparent;
+            color: #4338ca;
+            border: 1px solid #c7d2fe;
+            padding: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        .why-toggle:hover {
+            background-color: #eef2ff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h2>Student Matching Portal</h2>
+        <div>
+            <span id="studentNavUser" style="margin-right:15px; font-weight:500;">
+                Loading User...
+            </span>
+            <button class="logout-btn" onclick="logout()">
+                Logout
+            </button>
+        </div>
+    </div>
+
+    <div class="container" id="mainPortalView">
+        <header>
+            <h1>Automated Research Adviser Recommendation System</h1>
+            <p style="color:#6b7280; margin-top:5px;">
+                Enter your capstone research details to match with the most qualified faculty member using our skills matching algorithm.
+            </p>
+        </header>
+
+        <div class="grid">
+            <div class="card">
+                <h2>Your Research Proposal Details</h2>
+                <form id="matchingForm">
+                    <div class="form-group">
+                        <label>Proposed Research Title</label>
+                        <input id="title" type="text" placeholder="e.g., Secure Web-Based Voting System" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Research Abstract / Description</label>
+                        <textarea id="abstract" rows="6" placeholder="Describe objectives and methodologies..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Technical Keywords / Tags</label>
+                        <input id="keywords" type="text" placeholder="e.g., web system, cryptography, database security" required>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <button type="submit" style="flex:1;">Analyze & Find Advisers</button>
+                        <button type="button" id="refreshBtn" onclick="resetAnalysis()" style="flex:0 0 auto; width:auto; padding:12px 18px;">Refresh</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Recommended Advisers Ranking</h2>
+                <div id="resultsWrapper">
+                    <p class="status-msg">
+                        Submit your proposal details on the left to compute algorithmic recommendations.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const userRole = localStorage.getItem('user_role');
+        const username = localStorage.getItem('username');
+
+        // Distinguishes an actual browser reload (F5 / Ctrl+R / reload button) from a
+        // normal navigation to this page (e.g. clicking "Back to results" on the adviser
+        // breakdown page). Only a genuine reload should wipe the cached analysis session —
+        // this runs immediately at page init, before anything reads sessionStorage below.
+        function isPageReload() {
+            try {
+                const navEntries = performance.getEntriesByType('navigation');
+                if (navEntries.length > 0) return navEntries[0].type === 'reload';
+            } catch (e) { /* fall through to legacy API below */ }
+            if (performance.navigation) {
+                return performance.navigation.type === performance.navigation.TYPE_RELOAD;
+            }
+            return false;
+        }
+
+        if (isPageReload()) {
+            // Only the analysis session (sessionStorage) is ever cached for this page — no
+            // localStorage or IndexedDB is used for research titles/results, so clearing
+            // these three keys fully wipes any previous analysis state.
+            sessionStorage.removeItem('lastRecommendResults');
+            sessionStorage.removeItem('lastPayload');
+            sessionStorage.removeItem('lastProjectTitle');
+        }
+
+        if (!userRole || userRole !== 'student') {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('studentNavUser').innerText = `${username} (Student)`;
+        }
+
+        function logout() {
+            if (confirm("Are you sure you want to log out?")) {
+                localStorage.clear();
+                window.location.href = 'login.html';
+            }
+        }
+
+        async function checkExistingAssignment() {
+            try {
+                const url = `http://localhost:8000/api/assignments/check/${username}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.has_locked) {
+                    const localTime = new Date(data.details.assigned_at).toLocaleString();
+                    document.getElementById('mainPortalView').innerHTML = `
+                        <div class="lock-card">
+                            <h1 style="color:#065f46; font-size:26px; margin-bottom:10px;">🔒 ADVISER ASSIGNMENT LOCKED</h1>
+                            <p style="color:#047857; font-size:16px; margin-bottom:20px;">Your capstone research group selection process is complete.</p>
+                            <div style="background:white; padding:20px; border-radius:6px; text-align:left; border:1px solid #d1fae5;">
+                                <p style="margin:5px 0;"><strong>Research Title:</strong> ${data.details.project_title}</p>
+                                <p style="margin:5px 0;"><strong>Assigned Adviser:</strong> ${data.details.adviser_name}</p>
+                                <p style="margin:5px 0; color:#6b7280; font-size:13px;"><strong>Timestamp Confirmed:</strong> ${localTime}</p>
+                            </div>
+                            <p style="color:#6b7280; font-size:13px; margin-top:20px;">Please connect with your locked faculty adviser to initiate your thesis methodologies.</p>
+                        </div>
+                    `;
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        function renderResults(data) {
+            const resultsWrapper = document.getElementById('resultsWrapper');
+            if (!resultsWrapper) return;
+            resultsWrapper.innerHTML = '';
+
+            data.forEach((adviser, index) => {
+                const isAvailable = adviser.status === "AVAILABLE";
+                const elementClass = isAvailable ? 'result-item available' : 'result-item';
+                const badgeClass = isAvailable ? 'badge' : 'badge red';
+
+                const safeName = adviser.name.replace(/'/g, "\\'");
+                const selectButtonMarkup = isAvailable ?
+                    `<button class="select-adv-btn" onclick="confirmAdviserSelection(${adviser.id}, '${safeName}')">Confirm and Select Advisor</button>` : '';
+
+                resultsWrapper.innerHTML += `
+                    <div class="${elementClass}">
+                        <div class="result-main">
+                            <div>
+                                <div class="rank-lbl">Recommendation Rank #${index + 1}</div>
+                                <div class="adv-name">${adviser.name}</div>
+                                <p class="adv-load">Capacity: <strong>${adviser.slots_status}</strong></p>
+                                <span class="${badgeClass}" style="margin-top:8px;">${adviser.status}</span>
+                            </div>
+                            <div>
+                                <div class="score-pct">${adviser.match_percentage}%</div>
+                                <div style="font-size:11px;color:#9ca3af;font-weight:500;text-align:right;">Composite Weight</div>
+                            </div>
+                        </div>
+                        <button type="button" class="why-toggle" onclick="viewBreakdown(${adviser.id})">Why this match? →</button>
+                        ${selectButtonMarkup}
+                    </div>
+                `;
+            });
+        }
+
+        // Restores the last search's form fields + results list from sessionStorage, so
+        // navigating back from the breakdown page (or refreshing) doesn't wipe the screen.
+        function restoreLastSearch() {
+            const rawResults = sessionStorage.getItem('lastRecommendResults');
+            const rawPayload = sessionStorage.getItem('lastPayload');
+
+            // Results and the payload that produced them are only ever written together
+            // (see the submit handler). If one is missing, the other is stale/orphaned
+            // data (e.g. saved by an older version of this page) and showing results
+            // without knowing what title/abstract/keywords produced them would be
+            // misleading. Wipe the leftovers and start clean instead of restoring.
+            if (!rawResults || !rawPayload) {
+                sessionStorage.removeItem('lastRecommendResults');
+                sessionStorage.removeItem('lastPayload');
+                sessionStorage.removeItem('lastProjectTitle');
+                return;
+            }
+
+            try {
+                const data = JSON.parse(rawResults);
+                const payload = JSON.parse(rawPayload);
+
+                const titleEl = document.getElementById('title');
+                const abstractEl = document.getElementById('abstract');
+                const keywordsEl = document.getElementById('keywords');
+                if (titleEl) titleEl.value = payload.title || '';
+                if (abstractEl) abstractEl.value = payload.abstract || '';
+                if (keywordsEl) keywordsEl.value = payload.keywords || '';
+
+                renderResults(data);
+            } catch (err) {
+                console.error(err);
+                sessionStorage.removeItem('lastRecommendResults');
+                sessionStorage.removeItem('lastPayload');
+                sessionStorage.removeItem('lastProjectTitle');
+            }
+        }
+
+        // Fully resets the Research Title Analysis page: clears the form fields, wipes the
+        // results panel back to its initial placeholder, and drops any cached search state
+        // so a subsequent reload/back-navigation won't restore the old analysis.
+        function resetAnalysis() {
+            const form = document.getElementById('matchingForm');
+            if (form) form.reset();
+
+            const resultsWrapper = document.getElementById('resultsWrapper');
+            if (resultsWrapper) {
+                resultsWrapper.innerHTML = `
+                    <p class="status-msg">
+                        Submit your proposal details on the left to compute algorithmic recommendations.
+                    </p>
+                `;
+            }
+
+            sessionStorage.removeItem('lastRecommendResults');
+            sessionStorage.removeItem('lastPayload');
+            sessionStorage.removeItem('lastProjectTitle');
+        }
+
+        document.getElementById('matchingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const resultsWrapper = document.getElementById('resultsWrapper');
+            resultsWrapper.innerHTML = `<p style="text-align:center;color:#4338ca;font-weight:600;padding:40px 0;">Computing composite criteria weights matrix...</p>`;
+
+            const payload = {
+                title: document.getElementById('title').value,
+                abstract: document.getElementById('abstract').value,
+                keywords: document.getElementById('keywords').value
+            };
+
+            try {
+                const response = await fetch('http://localhost:8000/api/recommend', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error("API Failure");
+                const data = await response.json();
+
+                // Cache the full results + form payload so the breakdown page (and a return
+                // trip back to this page) can restore the exact same view without re-fetching.
+                sessionStorage.setItem('lastRecommendResults', JSON.stringify(data));
+                sessionStorage.setItem('lastPayload', JSON.stringify(payload));
+                sessionStorage.setItem('lastProjectTitle', payload.title);
+
+                renderResults(data);
+            } catch (error) {
+                resultsWrapper.innerHTML = `<p style="color:red;text-align:center;padding:40px 0;">Connection fault.</p>`;
+            }
+        });
+
+        // Navigates to the dedicated breakdown page for a single adviser. The adviser id is
+        // passed in the URL so the target page can pull the matching record out of
+        // sessionStorage (set above right after the results come back).
+        function viewBreakdown(adviserId) {
+            window.location.href = `adviser-breakdown.html?id=${adviserId}`;
+        }
+
+        async function confirmAdviserSelection(adviserId, adviserName) {
+            const projectTitle = document.getElementById('title').value;
+            const promptText = `Are you absolutely sure you want to select ${adviserName} as your locked research adviser?\n\nThis action will freeze your portal choices permanent.`;
+            
+            const doubleCheck = confirm(promptText);
+            if (!doubleCheck) return;
+
+            try {
+                const response = await fetch('http://localhost:8000/api/assignments/lock', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        student_username: username,
+                        adviser_id: adviserId,
+                        project_title: projectTitle
+                    })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    alert("Success! Your advisory selection has been locked into the registry.");
+                    checkExistingAssignment(); 
+                } else {
+                    alert("Error: " + data.detail);
+                }
+            } catch (err) { alert("Network transaction failure."); }
+        }
+
+        checkExistingAssignment();
+        restoreLastSearch();
+    </script>
+</body>
+</html>

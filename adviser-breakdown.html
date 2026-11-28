@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Why this match?</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            color: #1f2937;
+        }
+        .navbar {
+            background-color: #4338ca;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .navbar h2 {
+            margin: 0;
+            color: #ffffff;
+            font-size: 20px;
+        }
+        .back-btn {
+            background-color: transparent;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.5);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .back-btn:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .card {
+            background-color: white;
+            padding: 24px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border-radius: 8px;
+        }
+        .rank-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: #9ca3af;
+            text-transform: uppercase;
+        }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+        .adv-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 4px 0;
+            color: #111827;
+        }
+        .adv-load {
+            font-size: 13px;
+            color: #6b7280;
+            margin: 0;
+        }
+        .score-pct {
+            font-size: 28px;
+            font-weight: 800;
+            color: #4338ca;
+            text-align: right;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: #dcfce7;
+            color: #14532d;
+            margin-top: 8px;
+        }
+        .badge.red {
+            background-color: #fee2e2;
+            color: #7f1d1d;
+        }
+        .adviser-photo {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background-color: #eef2ff;
+            border: 1px solid #c7d2fe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: #4338ca;
+            flex-shrink: 0;
+        }
+        .breakdown-chart-wrap {
+            position: relative;
+            height: 260px;
+            margin-bottom: 20px;
+        }
+        .breakdown-row {
+            margin-bottom: 14px;
+        }
+        .breakdown-row:last-child {
+            margin-bottom: 0;
+        }
+        .breakdown-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #4b5563;
+            margin-bottom: 4px;
+        }
+        .breakdown-label .pts {
+            color: #4338ca;
+            font-weight: 700;
+        }
+        .breakdown-note {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 16px;
+            border-top: 1px dashed #e5e7eb;
+            padding-top: 12px;
+        }
+        .legend-dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 2px;
+            margin-right: 6px;
+        }
+        .select-adv-btn {
+            width: 100%;
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: 24px;
+        }
+        .select-adv-btn:hover {
+            background-color: #059669;
+        }
+        .status-msg {
+            text-align: center;
+            color: #9ca3af;
+            font-style: italic;
+            padding: 40px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h2>Why this match?</h2>
+        <button class="back-btn" onclick="goBack()">← Back to results</button>
+    </div>
+
+    <div class="container">
+        <div class="card" id="breakdownCard">
+            <p class="status-msg">Loading adviser breakdown...</p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <script>
+        const BREAKDOWN_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100'];
+
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        function getAdviserFromStorage() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            if (!id) return null;
+
+            const raw = sessionStorage.getItem('lastRecommendResults');
+            if (!raw) return null;
+
+            try {
+                const results = JSON.parse(raw);
+                return results.find(a => String(a.id) === String(id)) || null;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        // Derives 1-2 initials from an adviser's name for the placeholder photo, skipping
+        // common academic titles so "Prof. Hance Tipolo" becomes "HT" rather than "PH".
+        function getInitials(name) {
+            const titleWords = new Set(['prof.', 'prof', 'dr.', 'dr', 'mr.', 'mr', 'mrs.', 'mrs', 'ms.', 'ms', 'engr.', 'engr']);
+            const parts = name.split(' ').filter(w => w && !titleWords.has(w.toLowerCase()));
+            if (parts.length === 0) return name.slice(0, 2).toUpperCase();
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function render() {
+            const card = document.getElementById('breakdownCard');
+            const adviser = getAdviserFromStorage();
+
+            if (!adviser) {
+                card.innerHTML = `
+                    <p class="status-msg">
+                        We couldn't find that adviser's data. This usually happens if the page was
+                        opened directly rather than from your results list.
+                    </p>
+                    <button class="select-adv-btn" style="background-color:#4338ca;" onclick="goBack()">Back to results</button>
+                `;
+                return;
+            }
+
+            const isAvailable = adviser.status === "AVAILABLE";
+            const badgeClass = isAvailable ? 'badge' : 'badge red';
+            const safeName = adviser.name.replace(/'/g, "\\'");
+            const selectButtonMarkup = isAvailable
+                ? `<button class="select-adv-btn" onclick="confirmAdviserSelection(${adviser.id}, '${safeName}')">Confirm and Select Advisor</button>`
+                : '';
+
+            const factors = [
+                {
+                    label: "Research topic alignment",
+                    raw: adviser.score_topic_match,
+                    weight: 0.50,
+                    detail: "How closely your title, abstract, and keywords match this adviser's generated expertise profile (TF-IDF + cosine similarity)."
+                },
+                {
+                    label: "Academic background",
+                    raw: adviser.score_edu_background,
+                    weight: 0.20,
+                    detail: "Adviser's academic standing, current position, and years of professional experience."
+                },
+                {
+                    label: "Advisory availability",
+                    raw: adviser.score_workload,
+                    weight: 0.15,
+                    detail: `Open capacity based on ${adviser.slots_status}.`
+                },
+                {
+                    label: "Domain proficiency",
+                    raw: adviser.score_proficiency,
+                    scale: 5,
+                    weight: 0.15,
+                    detail: `Strongest rated domain: ${adviser.top_skill_domain}.`
+                }
+            ];
+
+            const points = factors.map(f => +(f.raw * f.weight).toFixed(1));
+
+            const rows = factors.map((f, i) => {
+                const scale = f.scale || 100;
+                const pts = (f.raw * f.weight).toFixed(1);
+                return `
+                    <div class="breakdown-row">
+                        <div class="breakdown-label">
+                            <span><span class="legend-dot" style="background-color:${BREAKDOWN_COLORS[i]};"></span>${f.label} <span style="color:#9ca3af;">(${(f.weight*100).toFixed(0)}% weight)</span></span>
+                            <span class="pts">${f.raw.toFixed(1)}/${scale} → +${pts} pts</span>
+                        </div>
+                        <div style="font-size:12px;color:#9ca3af;margin-top:3px;margin-left:15px;">${f.detail}</div>
+                    </div>
+                `;
+            }).join('');
+
+            card.innerHTML = `
+                <div class="header-row">
+                    <div>
+                        <div class="rank-lbl">Adviser match breakdown</div>
+                        <div style="display:flex; align-items:center; gap:12px; margin-top:6px;">
+                            <div class="adviser-photo" aria-hidden="true">${getInitials(adviser.name)}</div>
+                            <div>
+                                <div class="adv-name" style="margin:0;">${adviser.name}</div>
+                                <p class="adv-load" style="margin-top:4px;">Capacity: <strong>${adviser.slots_status}</strong></p>
+                                <span class="${badgeClass}">${adviser.status}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="score-pct">${adviser.match_percentage}%</div>
+                        <div style="font-size:11px;color:#9ca3af;font-weight:500;text-align:right;">Composite Weight</div>
+                    </div>
+                </div>
+                <div class="breakdown-chart-wrap">
+                    <canvas id="breakdownChart" role="img" aria-label="Pie chart showing ${adviser.name}'s composite score broken down by weighted points per factor"></canvas>
+                </div>
+                ${rows}
+                <div class="breakdown-note">Weighted points sum to this adviser's ${adviser.match_percentage}% composite score.</div>
+                ${selectButtonMarkup}
+            `;
+
+            new Chart(document.getElementById('breakdownChart'), {
+                type: 'pie',
+                data: {
+                    labels: factors.map(f => f.label),
+                    datasets: [{
+                        data: points,
+                        backgroundColor: BREAKDOWN_COLORS,
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.label}: ${ctx.parsed} pts`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function confirmAdviserSelection(adviserId, adviserName) {
+            const username = localStorage.getItem('username');
+            const projectTitle = sessionStorage.getItem('lastProjectTitle') || '';
+            const promptText = `Are you absolutely sure you want to select ${adviserName} as your locked research adviser?\n\nThis action will freeze your portal choices permanent.`;
+
+            const doubleCheck = confirm(promptText);
+            if (!doubleCheck) return;
+
+            try {
+                const response = await fetch('http://localhost:8000/api/assignments/lock', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        student_username: username,
+                        adviser_id: adviserId,
+                        project_title: projectTitle
+                    })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    alert("Success! Your advisory selection has been locked into the registry.");
+                    window.location.href = 'index.html';
+                } else {
+                    alert("Error: " + data.detail);
+                }
+            } catch (err) { alert("Network transaction failure."); }
+        }
+
+        render();
+    </script>
+</body>
+</html>
