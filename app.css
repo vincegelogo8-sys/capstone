@@ -71,3 +71,19 @@ body.workspace .page-content.has-hero.feature-main { margin-top: 0; padding-top:
 .feature #message { min-height: 18px; margin: 0 0 12px; font-size: 14px; }
 .feature [hidden] { display: none !important; }
 .feature .select-adv-btn { margin-top: 12px; } .feature > p { margin-bottom: 16px; }
+
+/* Skill checkboxes */
+.feature .skill-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.feature .skill-group { margin: 0; min-width: 0; padding: 12px 14px; border: 1px solid #d5e0f8; border-radius: 12px; background: #fff; }
+.feature .skill-group legend { padding: 0 6px; font-weight: 800; color: #0b1f55; }
+.feature .skill-group label { display: flex; align-items: center; gap: 10px; margin: 0; min-height: 36px; font-weight: 500; cursor: pointer; }
+.feature .skill-group input { width: 16px; height: 16px; margin: 0; padding: 0; }
+.feature .skills-side { margin-bottom: 20px; }
+
+/* Recommended advisers */
+.feature .skill-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.feature .skill-chips li { padding: 4px 10px; border: 1px solid #c9d6f4; border-radius: 999px; background: #eaf0ff; color: #0b1f55; font-size: 13px; font-weight: 600; }
+.feature .skill-chips.related li { border-style: dashed; border-color: #8fa6dc; background: #fff; }
+.feature .sort-note { margin: -8px 0 16px; font-size: 13px; color: #4b5a78; }
+.feature .why-table td { vertical-align: top; }
+

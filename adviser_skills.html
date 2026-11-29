@@ -4,193 +4,129 @@
 <div class="app-main"><header class="topbar topbar-hero" style="--hero-photo:url('assets/hero.jpg')"><div class="topbar-heading"><button type="button" class="button button-secondary menu-toggle" data-sidebar-toggle>&#9776; <span data-sidebar-toggle-label>Menu</span></button><div class="hero-welcome"><span class="user-avatar hero-avatar"><span class="user-avatar-initials"></span><span class="user-avatar-badge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 10 10-5 10 5-10 5zM6 12v5c3.5 3 8.5 3 12 0v-5M22 10v6" /></svg></span></span><div class="hero-text"><p class="hero-kicker">Welcome back,</p><p class="hero-name"></p><p class="hero-tagline">Teach. Guide. Inspire.</p></div></div></div>
 <details class="account-menu" data-dropdown><summary class="account-trigger"><span class="user-avatar account-avatar"><span class="user-avatar-initials"></span></span><span class="account-name"></span><span class="account-role">Adviser</span><span class="account-mobile-label">Account</span><svg class="account-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div class="account-panel"><div class="account-panel-header"><p class="font-semibold"></p><p class="mt-1 text-sm text-gray-500">Adviser</p></div><a href="#">Profile</a><a href="#">Settings</a><button type="button" data-logout>Logout</button></div></details></header>
 <main class="page-content has-hero feature-main"><header class="workspace-page-header"><div class="page-title"><h1>Adviser Skills</h1></div></header><div class="page-section active"><div class="feature">
-<div class="container">
-        
-        <p style="color:#6b7280; margin:0 0 30px 0;">Select an IT/IS domain below to launch its skills questionnaire. Rate your competency across individual components to calculate your area proficiency.</p>
-
-        <div class="grid">
-            <div class="card">
-                <h3>Your IT/IS Course Domain Competency Matrix</h3>
-                <div id="domainsContainer"></div>
-                <button class="submit-all-btn" onclick="saveAllToDatabase()">Save Competency Matrix to Database</button>
-            </div>
-            <div class="card" style="text-align: center; padding: 40px 20px;">
-                <h3 style="border:none; margin:0;">Active Advising Capacity Load</h3>
-                <div class="metric-badge" id="loadMetric">0 / 5 Slots</div>
-                <p style="color: #6b7280; font-size: 13px; margin-top: 10px; margin-bottom: 0;">Active assigned group spaces filled before workload caps apply.</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="wizard-overlay" id="wizardOverlay">
-        <div class="wizard-box">
-            <h3 id="wizardTitle" style="margin-bottom:5px;">Domain Questionnaire</h3>
-            <p style="font-size:13px; color:#6b7280; margin:0 0 20px 0;">Select your proficiency level for each skill based on your academic background:</p>
-            <form id="wizardForm">
-                <div id="questionsContainer"></div>
-                <div class="wizard-btns">
-                    <button type="button" class="btn close" onclick="closeWizard()">Cancel</button>
-                    <button type="submit" class="btn save">Apply Rating</button>
-                </div>
-            </form>
-        </div>
-    </div>
-    
-
+<p class="intro">Tick the skills you have, then press <strong>Save skills</strong>. Students are shown your name when their proposal mentions at least one of them.</p>
+<div class="card skills-side">
+    <h3>Advising load</h3>
+    <div class="metric-badge" id="loadMetric">Loading...</div>
+</div>
+<div class="card">
+    <h3>My skills</h3>
+    <p id="selectedCount"></p>
+    <form id="skillsForm">
+        <div class="skill-group" style="margin-bottom:16px;"><label><input type="checkbox" id="selectAll"><strong>Select all</strong></label></div>
+        <div class="skill-groups" id="skillList"></div>
+        <p id="message" role="status"></p>
+        <button type="submit" class="submit-all-btn" id="saveButton" disabled>Save skills</button>
+    </form>
+</div>
 </div></div></main></div></div><dialog id="all-assignments-modal" class="list-modal"><div class="list-modal-header"><h2>All Assignments <span class="list-modal-count">(0)</span></h2><button type="button" class="button button-secondary" data-close-modal>Close</button></div><div class="list-modal-body"></div></dialog><script>const PAGE_ROLE = "teacher";</script>
 <script src="shell.js"></script>
 <script>
-        const DOMAINS = [
-          {name:'Web Development',      icon:'🌐', color:'#e0f2fe', text:'#0369a1', skills:['HTML / CSS','JavaScript','PHP','React / Vue','REST APIs','UI/UX Design']},
-          {name:'Cybersecurity',        icon:'🔒', color:'#fee2e2', text:'#b91c1c', skills:['Network Security','Ethical Hacking','Cryptography','Incident Response','SIEM Tools']},
-          {name:'Database Systems',     icon:'🗄️', color:'#ede9fe', text:'#6d28d9', skills:['MySQL / MariaDB','PostgreSQL','MongoDB','SQL Queries','Database Design']},
-          {name:'Networking',           icon:'📡', color:'#dcfce7', text:'#15803d', skills:['TCP/IP','Cisco Routing','VPN / Firewall','LAN/WAN','Network Admin']},
-          {name:'Software Engineering', icon:'⚙️', color:'#ffedd5', text:'#c2410c', skills:['OOP','Design Patterns','Git / Version Control','Agile / Scrum','Testing / QA','CI/CD']},
-          {name:'Data Analytics',       icon:'📊', color:'#f3e8ff', text:'#7e22ce', skills:['Python','R Language','Excel / Sheets','Data Visualization','Machine Learning Basics']},
-          {name:'Systems Analysis',     icon:'🏗️', color:'#e2fbf0', text:'#0f766e', skills:['Requirements Gathering','Use Case Modeling','ER Diagrams','DFD','Feasibility Study']},
-          {name:'Cloud Computing',      icon:'☁️', color:'#dbeafe', text:'#1d4ed8', skills:['AWS Basics','Azure Fundamentals','Docker','Kubernetes','Serverless']},
-          {name:'Mobile Development',   icon:'📱', color:'#fce7f3', text:'#be185d', skills:['Android','iOS (Swift)','React Native','Flutter','Mobile UI']}
-        ];
+const API = 'http://localhost:8000/api/teacher/skills';
+const form = document.getElementById('skillsForm');
+const saveButton = document.getElementById('saveButton');
+let unsaved = false;
 
-        const associatedId = localStorage.getItem('associated_id');
-        let currentActiveDomainIndex = null;
-        let userSkillScores = {};  
-        let domainAverages = {};   
-
-        if (!localStorage.getItem('user_role') || localStorage.getItem('user_role') !== 'teacher') {
-            window.location.href = 'login.html';
-        }
-
-        // Upgraded Percentage Render Display Logic Engine
-function renderDomainsList() {
-    const container = document.getElementById('domainsContainer');
-    container.innerHTML = '';
-    
-    DOMAINS.forEach((domain, idx) => {
-        // Change this line inside renderDomainsList():
-        const percentageRating = domainAverages[domain.name] !== undefined ? domainAverages[domain.name] : 0;
-
-        
-        container.innerHTML += `
-            <div class="domain-row" onclick="openWizard(${idx})">
-                <div class="domain-info">
-                    <span class="domain-icon" style="background:${domain.color}">${domain.icon}</span>
-                    <span class="domain-name">${domain.name}</span>
-                </div>
-                <span class="proficiency-badge" style="background:${domain.color}; color:${domain.text}">
-                    Expertise: ${percentageRating}%
-                </span>
-            </div>
-        `;
-    });
+if (localStorage.getItem('user_role') !== 'teacher') {
+    window.location.href = 'login.html';
 }
 
+function authHeaders() {
+    return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` };
+}
 
-        function openWizard(index) {
-            currentActiveDomainIndex = index;
-            const domain = DOMAINS[index];
-            
-            // Calculate current overall domain score for the title badge
-            const currentAvg = domainAverages[domain.name] || 0; 
-            let expertBadgeText = currentAvg >= 80 ? "Expert" : (currentAvg >= 50 ? "Proficient" : "Beginner");
+function showMessage(text, isError) {
+    const message = document.getElementById('message');
+    message.textContent = text;
+    message.style.color = isError ? '#b91c1c' : '#047857';
+}
 
-            document.getElementById('wizardTitle').innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-                    <span>${domain.icon} ${domain.name}</span>
-                    <span class="domain-header-badge">${currentAvg}% • ${expertBadgeText}</span>
-                </div>
-            `;
-            
-            const container = document.getElementById('questionsContainer');
-            container.innerHTML = '';
-            
-            domain.skills.forEach(skill => {
-                // Fallback to 0% if it's a completely fresh profile setup
-                const savedScore = userSkillScores[skill] || 0; 
-                
-                container.innerHTML += `
-                    <div class="skill-question">
-                        <label><span>${skill}</span></label>
-                        <div class="slider-container">
-                            <input type="range" id="skill_${skill}" min="0" max="100" step="10" value="${savedScore}" oninput="updateLiveLabel('${skill}', this.value)">
-                            <span class="percentage-val" id="val_${skill}">${savedScore}%</span>
-                        </div>
-                    </div>
-                `;
-            });
-            document.getElementById('wizardOverlay').style.display = 'flex';
-        }
+function checkedSkills() {
+    // The "Select all" box is not a skill, so it is never counted or saved.
+    return [...form.querySelectorAll('input.skill-box:checked')].map(box => box.value);
+}
 
-        document.getElementById('wizardForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const domain = DOMAINS[currentActiveDomainIndex];
-            let total = 0;
-            
-            domain.skills.forEach(skill => {
-                const val = parseInt(document.getElementById(`skill_${skill}`).value);
-                userSkillScores[skill] = val; // Saves exact percentage chosen (e.g., 80)
-                total += val;
-            });
-            
-            // Straight standard arithmetic average
-            domainAverages[domain.name] = Math.round(total / domain.skills.length);
-            closeWizard();
-            renderDomainsList();
-        });
+// "Select all" is ticked when every skill is, and shows a dash when only some are.
+function updateSelectAll() {
+    const total = form.querySelectorAll('input.skill-box').length;
+    const ticked = checkedSkills().length;
+    const selectAll = document.getElementById('selectAll');
+    selectAll.checked = total > 0 && ticked === total;
+    selectAll.indeterminate = ticked > 0 && ticked < total;
+}
 
-        // Update the external overview list display to match directly
-        function updateLiveLabel(skillName, currentVal) {
-            document.getElementById(`val_${skillName}`).innerText = `${currentVal}%`;
-        }
+function updateCount() {
+    const total = checkedSkills().length;
+    document.getElementById('selectedCount').textContent = total
+        ? `${total} skill${total === 1 ? '' : 's'} ticked`
+        : 'No skills ticked. You will not appear in any recommendation.';
+}
 
-        function closeWizard() { document.getElementById('wizardOverlay').style.display = 'none'; }
+function renderSkills(skills, selected) {
+    const container = document.getElementById('skillList');
+    container.innerHTML = '';
+    skills.forEach(skill => {
+        const tile = document.createElement('div');
+        tile.className = 'skill-group';
+        const label = document.createElement('label');
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.className = 'skill-box';
+        box.value = skill;
+        box.checked = selected.includes(skill);
+        label.append(box, document.createTextNode(skill));
+        tile.appendChild(label);
+        container.appendChild(tile);
+    });
+    updateSelectAll();
+}
 
-        async function loadProfile() {
-            try {
-                const response = await fetch(`http://localhost:8000/api/teacher/dashboard/${associatedId}`);
-                const data = await response.json();
-                document.getElementById('loadMetric').innerText = `${data.profile.current_slots} / ${data.profile.max_slots} Slots`;
-                
-                // Dynamic baseline defaults
-                domainAverages['Web Development'] = data.profile.skill_web_dev || 0;
-                domainAverages['Cybersecurity'] = data.profile.skill_cybersecurity || 0;
-                domainAverages['Database Systems'] = data.profile.skill_database || 0;
-                domainAverages['Networking'] = data.profile.skill_networking || 0;
-                domainAverages['Software Engineering'] = data.profile.skill_software_eng || 0;
-                domainAverages['Data Analytics'] = data.profile.skill_data_analytics || 0;
-                domainAverages['Systems Analysis'] = data.profile.skill_systems_analysis || 0;
-                domainAverages['Cloud Computing'] = data.profile.skill_cloud_computing || 0;
-                domainAverages['Mobile Development'] = data.profile.skill_mobile_dev || 0;
+async function loadSkills() {
+    try {
+        const response = await fetch(API, { headers: authHeaders() });
+        if (response.status === 401) { signOut(); return; }
+        if (!response.ok) throw new Error('Request failed');
+        const data = await response.json();
+        document.getElementById('loadMetric').textContent = `${data.current_slots} / ${data.max_slots} slots filled`;
+        renderSkills(data.skills, data.selected);
+        updateCount();
+        saveButton.disabled = false;
+    } catch (err) {
+        document.getElementById('loadMetric').textContent = 'Unavailable';
+        showMessage('Could not load your skills. Check that the server is running, then refresh.', true);
+    }
+}
 
-                // CRITICAL SAFETY CHECK: Only parse if the database field is not null or empty
-                if (data.profile.calculated_skills_json && data.profile.calculated_skills_json !== "null") {
-                    userSkillScores = JSON.parse(data.profile.calculated_skills_json);
-                } else {
-                    userSkillScores = {}; // Initialize empty object for fresh accounts
-                }
-                
-                // Execute UI builder safely
-                renderDomainsList();
-                
-            } catch (err) { 
-                console.error("Profile parsing error bypassed safely:", err); 
-            }
-        }
+form.addEventListener('change', (event) => {
+    if (event.target.id === 'selectAll') {
+        form.querySelectorAll('input.skill-box').forEach(box => { box.checked = event.target.checked; });
+    }
+    updateSelectAll();
+    unsaved = true;
+    showMessage('You have unsaved changes.', true);
+    updateCount();
+});
 
-        async function saveAllToDatabase() {
-            const payload = { adviser_id: parseInt(associatedId), domain_averages: domainAverages, raw_scores_json: JSON.stringify(userSkillScores) };
-            try {
-                const response = await fetch('http://localhost:8000/api/teacher/update-wizard', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                if(response.ok) { alert("Proficiency matrix successfully updated inside database!"); loadProfile(); }
-            } catch (err) { alert("Network connection failure."); }
-        }
+form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    saveButton.disabled = true;
+    try {
+        const response = await fetch(API, { method: 'PUT', headers: authHeaders(), body: JSON.stringify({ skills: checkedSkills() }) });
+        if (response.status === 401) { unsaved = false; signOut(); return; }
+        if (!response.ok) throw new Error('Request failed');
+        unsaved = false;
+        showMessage('Skills saved.', false);
+    } catch (err) {
+        showMessage('Your skills were not saved. Check that the server is running, then try again.', true);
+    }
+    saveButton.disabled = false;
+});
 
-        
-        loadProfile();
-    </script>
+window.addEventListener('beforeunload', (event) => {
+    if (unsaved) { event.preventDefault(); event.returnValue = ''; }
+});
+
+loadSkills();
+</script>
 <script src="dashboard.js"></script>
 </body></html>

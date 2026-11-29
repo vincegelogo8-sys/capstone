@@ -78,8 +78,8 @@ function fillDashboard(data) {
         setRing(0, '0%');
     }
     if (PAGE_ROLE === 'admin') {
-        setTile('Student Accounts', `${data.accounts.student} active`, '0 deactivated');
-        setTile('Faculty Accounts', `${data.accounts.teacher} active`, '0 deactivated');
+        setTile('Student Accounts', `${data.accounts.student} active`, `${data.deactivated.student} deactivated`);
+        setTile('Faculty Accounts', `${data.accounts.teacher} active`, `${data.deactivated.teacher} deactivated`);
     }
 
     document.querySelectorAll('.dash-activity').forEach(card => {

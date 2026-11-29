@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Research Proposals | SKILLSYNC</title>
+    <link rel="stylesheet" href="design.css">
+    <link rel="stylesheet" href="app.css">
+</head>
+<body class="workspace antialiased">
+<div class="app-shell">
+    <!-- shell.js fills in the menu -->
+    <aside id="workspace-sidebar" class="sidebar" tabindex="-1">
+        <div class="sidebar-brand-row">
+            <a href="#" class="sidebar-brand"><img src="assets/logo.png" alt=""> <span>SKILLSYNC</span></a>
+            <button type="button" class="sidebar-collapse-toggle" data-sidebar-collapse aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+            <button type="button" class="button button-secondary sidebar-close" data-sidebar-close>Close</button>
+        </div>
+        <p class="sidebar-caption"></p>
+        <nav class="sidebar-navigation" aria-label="Main navigation"></nav>
+        <p class="sidebar-footer">Research Adviser Recommendation System</p>
+    </aside>
+    <div class="sidebar-overlay" data-sidebar-overlay hidden></div>
+
+    <div class="app-main">
+        <header class="topbar topbar-hero" style="--hero-photo: url('assets/hero.jpg')">
+            <div class="topbar-heading">
+                <button type="button" class="button button-secondary menu-toggle" data-sidebar-toggle>&#9776; <span data-sidebar-toggle-label>Menu</span></button>
+                <div class="hero-welcome">
+                    <span class="user-avatar hero-avatar"><span class="user-avatar-initials"></span></span>
+                    <div class="hero-text">
+                        <p class="hero-kicker">Welcome back,</p>
+                        <p class="hero-name"></p>
+                        <p class="hero-tagline"></p>
+                    </div>
+                </div>
+            </div>
+            <details class="account-menu" data-dropdown>
+                <summary class="account-trigger"><span class="user-avatar account-avatar"><span class="user-avatar-initials"></span></span><span class="account-name"></span><span class="account-role"></span><span class="account-mobile-label">Account</span></summary>
+                <div class="account-panel">
+                    <div class="account-panel-header"><p class="font-semibold"></p><p class="mt-1 text-sm text-gray-500" id="panelRole"></p></div>
+                </div>
+            </details>
+        </header>
+
+        <main class="page-content has-hero feature-main">
+            <header class="workspace-page-header"><div class="page-title"><h1>Research Proposals</h1></div></header>
+            <div class="feature">
+                <div class="card">
+                    <h2>Uploaded Concept Proposals</h2>
+                    <div class="toolbar">
+                        <input id="search" type="search" placeholder="Search by student, adviser, title or file name" aria-label="Search proposals">
+                    </div>
+                    <div id="results" aria-live="polite"><p class="status-msg">Loading proposals...</p></div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>const PAGE_ROLE = 'admin';</script>
+<script src="shell.js"></script>
+<script src="proposal-view.js"></script>
+<script>
+    const byId = id => document.getElementById(id);
+    let proposals = [];
+
+    document.getElementById('panelRole').textContent = document.querySelector('.account-role').textContent = 'Admin';
+    document.querySelector('.hero-tagline').textContent = 'Manage the system and keep ISATU connected.';
+
+    function make(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text; // text only, never HTML
+        if (className) node.className = className;
+        return node;
+    }
+
+    function render() {
+        const query = byId('search').value.trim().toLowerCase();
+        const rows = proposals.filter(p =>
+            `${p.student_username} ${p.adviser_name || ''} ${p.project_title || ''} ${p.original_name}`.toLowerCase().includes(query));
+        if (!rows.length) {
+            byId('results').replaceChildren(make('p', query ? 'No matching proposals.' : 'No proposals uploaded yet.', 'status-msg'));
+            return;
+        }
+        const table = make('table');
+        const head = make('tr');
+        head.append(...['Student', 'File', 'Adviser', 'Project title', 'Uploaded', ''].map(label => make('th', label)));
+        const thead = make('thead');
+        thead.append(head);
+        const tbody = make('tbody');
+        rows.forEach(p => {
+            const row = make('tr');
+            row.append(
+                make('td', p.student_username),
+                make('td', p.original_name),
+                make('td', p.adviser_name || 'No adviser yet'),
+                make('td', p.project_title || '-'),
+                make('td', new Date(p.uploaded_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }))
+            );
+            const button = make('button', 'View PDF', 'button button-secondary');
+            button.type = 'button';
+            button.addEventListener('click', () => viewProposal(p.student_id));
+            const cell = make('td');
+            cell.append(button);
+            row.append(cell);
+            tbody.append(row);
+        });
+        table.append(thead, tbody);
+        const wrap = make('div', undefined, 'table-wrap');
+        wrap.append(table);
+        byId('results').replaceChildren(wrap);
+    }
+
+    byId('search').addEventListener('input', render);
+
+    async function load() {
+        try {
+            const response = await fetch(PROPOSAL_API, { headers: proposalAuth() });
+            if (response.status === 401) return signOut();
+            if (!response.ok) throw new Error();
+            proposals = await response.json();
+            showName(localStorage.getItem('username'));
+            render();
+        } catch {
+            byId('results').replaceChildren(make('p', 'Could not load proposals. Make sure the server is running and the new database table was added.', 'status-msg'));
+        }
+    }
+    load();
+</script>
+</body>
+</html>

@@ -3,59 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create System Account</title>
-    <style>
-        body { font-family: system-ui, sans-serif; background-color: #f3f4f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .signup-card { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
-        h1 { color: #4338ca; margin-bottom: 24px; font-size: 24px; }
-        .form-group { margin-bottom: 20px; text-align: left; }
-        label { display: block; font-size: 14px; font-weight: 600; color: #4b5563; margin-bottom: 6px; }
-        input, select { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
-        .toggle-container { display: flex; align-items: center; gap: 8px; margin-top: 8px; text-align: left; }
-        .toggle-container input { width: auto; cursor: pointer; }
-        .toggle-container label { display: inline; font-size: 13px; color: #6b7280; font-weight: normal; cursor: pointer; }
-        button { width: 100%; background-color: #10b981; color: white; border: none; padding: 12px; font-size: 16px; font-weight: 600; border-radius: 6px; cursor: pointer; margin-top: 15px; transition: background 0.2s; }
-        button:hover { background-color: #059669; }
-        .link-text { margin-top: 20px; font-size: 14px; color: #6b7280; }
-        .link-text a { color: #4338ca; text-decoration: none; font-weight: 600; }
-        .msg-banner { font-size: 14px; margin-top: 15px; display: none; padding: 10px; border-radius: 6px; }
-        .msg-banner.error { background-color: #fee2e2; color: #dc2626; }
-        .msg-banner.success { background-color: #dcfce7; color: #15803d; }
-    </style>
+    <title>Create Account | SKILLSYNC</title>
+    <link rel="stylesheet" href="design.css">
 </head>
-<body>
+<body class="guest-page" style="--guest-photo: url('assets/hero.jpg')">
 
-    <div class="signup-card">
-        <h1>Account Registration</h1>
+    <main class="login-card">
+        <a href="landing.html" class="guest-brand"><img src="assets/logo.png" alt=""> <span>SKILLSYNC</span></a>
+        <p class="guest-caption">Research Adviser Recommendation System</p>
+        <h1 class="login-title">Account Registration</h1>
+        <p class="text-sm text-gray-600">Create your SKILLSYNC student account. Advisers get their account from the admin.</p>
+
         <form id="signupForm">
-            <div class="form-group">
-                <label>Desired Username</label>
-                <input type="text" id="username" placeholder="e.g., student2" required>
+            <div class="auth-field">
+                <label for="username">Desired Username</label>
+                <input type="text" id="username" placeholder="e.g., student2" autocomplete="username" maxlength="50" required>
             </div>
-            <div class="form-group">
-                <label>Secure Password</label>
-                <input type="password" id="password" placeholder="Create a password" required>
-                <!-- New Unhide Password Toggle -->
-                <div class="toggle-container">
+            <div class="auth-field">
+                <label for="password">Secure Password</label>
+                <input type="password" id="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" maxlength="128" required>
+                <label class="auth-check">
                     <input type="checkbox" id="showPasswordCheckbox" onclick="togglePasswordVisibility()">
-                    <label for="showPasswordCheckbox">Show Password</label>
-                </div>
+                    Show Password
+                </label>
             </div>
-            <div class="form-group">
-                <label>Account Identity / Role</label>
-                <select id="role" required>
-                    <option value="student">Student (Looking for Adviser)</option>
-                    <option value="teacher">Teacher (Faculty Adviser)</option>
-                </select>
-            </div>
-            <button type="submit">Register Account</button>
-            <div id="msgBanner" class="msg-banner"></div>
-            
-            <div class="link-text">
-                Already have an account? <a href="login.html">Sign In here</a>
-            </div>
+            <button type="submit" class="button button-primary auth-submit">Register Account</button>
+            <div id="msgBanner" class="ui-alert auth-message" style="display: none;"></div>
+            <p class="auth-switch">Already have an account? <a href="login.html">Sign In here</a></p>
         </form>
-    </div>
+    </main>
 
     <script>
         // Password Visibility Toggle Logic
@@ -72,12 +48,12 @@
             e.preventDefault();
             const msgBanner = document.getElementById('msgBanner');
             msgBanner.style.display = 'none';
-            msgBanner.className = 'msg-banner';
+            msgBanner.className = 'ui-alert auth-message';
 
             const payload = {
                 username: document.getElementById('username').value,
                 password: document.getElementById('password').value,
-                role: document.getElementById('role').value
+                role: 'student' // adviser accounts are created by the admin
             };
 
             try {
@@ -90,7 +66,7 @@
                 const data = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(data.detail || "Registration failed.");
+                    throw new Error(typeof data.detail === 'string' ? data.detail : "Registration failed.");
                 }
                 
                 msgBanner.innerText = "Registration successful! Redirecting...";
@@ -103,7 +79,7 @@
 
             } catch (error) {
                 msgBanner.innerText = error.message;
-                msgBanner.classList.add('error');
+                msgBanner.classList.add('alert-error');
                 msgBanner.style.display = 'block';
             }
         });

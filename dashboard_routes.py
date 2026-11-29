@@ -27,9 +27,13 @@ def build_dashboard_router(get_db_connection):
                 data["name"] = adviser.pop("name")
                 data["load"] = adviser
             else:
-                cursor.execute("SELECT role, COUNT(*) AS total FROM users GROUP BY role")
-                totals = {row["role"]: row["total"] for row in cursor.fetchall()}
-                data["accounts"] = {"student": totals.get("student", 0), "teacher": totals.get("teacher", 0)}
+                cursor.execute("""SELECT role, COUNT(*) AS total, COUNT(deactivated_at) AS inactive
+                    FROM users GROUP BY role""")
+                rows = {row["role"]: row for row in cursor.fetchall()}
+                count = lambda role, key: rows[role][key] if role in rows else 0
+                data["accounts"] = {role: count(role, "total") - count(role, "inactive")
+                                    for role in ("student", "teacher")}
+                data["deactivated"] = {role: count(role, "inactive") for role in ("student", "teacher")}
             cursor.execute(query + where + " ORDER BY a.assigned_at DESC, a.id DESC", values)
             data["assignments"] = cursor.fetchall()
         return data

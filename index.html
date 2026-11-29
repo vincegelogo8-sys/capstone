@@ -4,8 +4,25 @@
 <div class="app-main"><header class="topbar topbar-hero" style="--hero-photo:url('assets/hero.jpg')"><div class="topbar-heading"><button type="button" class="button button-secondary menu-toggle" data-sidebar-toggle>&#9776; <span data-sidebar-toggle-label>Menu</span></button><div class="hero-welcome"><span class="user-avatar hero-avatar"><span class="user-avatar-initials"></span><span class="user-avatar-badge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 10 10-5 10 5-10 5zM6 12v5c3.5 3 8.5 3 12 0v-5M22 10v6" /></svg></span></span><div class="hero-text"><p class="hero-kicker">Welcome back,</p><p class="hero-name"></p><p class="hero-tagline">Dream. Learn. Achieve.</p></div></div></div>
 <details class="account-menu" data-dropdown><summary class="account-trigger"><span class="user-avatar account-avatar"><span class="user-avatar-initials"></span></span><span class="account-name"></span><span class="account-role">Student</span><span class="account-mobile-label">Account</span><svg class="account-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div class="account-panel"><div class="account-panel-header"><p class="font-semibold"></p><p class="mt-1 text-sm text-gray-500">Student</p></div><a href="#">Profile</a><a href="#">Settings</a><button type="button" data-logout>Logout</button></div></details></header>
 <main class="page-content has-hero feature-main"><header class="workspace-page-header"><div class="page-title"><h1>Research Proposals</h1></div></header><div class="page-section active"><div class="feature">
+<div class="card" id="proposalCard" style="margin-bottom:24px;">
+    <h2>Concept Proposal (PDF)</h2>
+    <p id="proposalInfo">Loading...</p>
+    <form id="proposalForm">
+        <div class="form-group">
+            <label for="proposalInput">Choose a PDF (10 MB or smaller)</label>
+            <input id="proposalInput" type="file" accept="application/pdf,.pdf" required>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" id="proposalUpload" style="flex:1;">Upload</button>
+            <button type="button" class="button button-secondary" id="proposalView" hidden>View my PDF</button>
+        </div>
+        <p id="proposalMessage" role="status" style="margin-top:10px;"></p>
+    </form>
+    <p class="adv-load">Only you, your assigned adviser and the admin can view this file. It is not used for adviser matching.</p>
+</div>
+
 <div class="container" id="mainPortalView">
-        <p class="intro">Enter your capstone research details to match with the most qualified faculty member using our skills matching algorithm.</p>
+        <p class="intro">Enter your capstone research details to see which advisers have skills that match your keywords.</p>
 
         <div class="grid">
             <div class="card">
@@ -16,12 +33,8 @@
                         <input id="title" type="text" placeholder="e.g., Secure Web-Based Voting System" required>
                     </div>
                     <div class="form-group">
-                        <label>Research Abstract / Description</label>
-                        <textarea id="abstract" rows="6" placeholder="Describe objectives and methodologies..." required></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label>Technical Keywords / Tags</label>
-                        <input id="keywords" type="text" placeholder="e.g., web system, cryptography, database security" required>
+                        <label>Technical Keywords / Tags (separate with commas)</label>
+                        <input id="keywords" type="text" placeholder="e.g., Mobile Application, MySQL, Data Security" required>
                     </div>
                     <div style="display:flex; gap:10px;">
                         <button type="submit" style="flex:1;">Analyze & Find Advisers</button>
@@ -31,19 +44,81 @@
             </div>
 
             <div class="card">
-                <h2>Recommended Advisers Ranking</h2>
+                <h2>Recommended Advisers</h2>
                 <div id="resultsWrapper">
                     <p class="status-msg">
-                        Submit your proposal details on the left to compute algorithmic recommendations.
+                        Submit your proposal details to see recommended advisers.
                     </p>
                 </div>
             </div>
         </div>
     </div>
     
-
 </div></div></main></div></div><dialog id="all-assignments-modal" class="list-modal"><div class="list-modal-header"><h2>All Assignments <span class="list-modal-count">(0)</span></h2><button type="button" class="button button-secondary" data-close-modal>Close</button></div><div class="list-modal-body"></div></dialog><script>const PAGE_ROLE = "student";</script>
 <script src="shell.js"></script>
+<script src="proposal-view.js"></script>
+<script>
+// ── Concept proposal upload ──
+(() => {
+    const byId = id => document.getElementById(id);
+    let studentId = null;
+
+    function say(text, isError) {
+        byId('proposalMessage').textContent = text;
+        byId('proposalMessage').style.color = isError ? '#b91c1c' : '#047857';
+    }
+
+    async function loadProposal() {
+        try {
+            const response = await fetch(`${PROPOSAL_API}/mine`, { headers: proposalAuth() });
+            if (response.status === 401) { signOut(); return; }
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            studentId = data.student_id;
+            byId('proposalInfo').textContent = data.file
+                ? `Current file: ${data.file.original_name} (uploaded ${new Date(data.file.uploaded_at).toLocaleString()})`
+                : 'You have not uploaded a proposal yet.';
+            byId('proposalUpload').textContent = data.file ? 'Replace PDF' : 'Upload';
+            byId('proposalView').hidden = !data.file;
+        } catch {
+            byId('proposalInfo').textContent = 'Could not check your proposal. Make sure the server is running and the new database table was added.';
+        }
+    }
+
+    byId('proposalView').addEventListener('click', () => viewProposal(studentId));
+
+    byId('proposalForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const file = byId('proposalInput').files[0];
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith('.pdf')) return say('Please choose a PDF file.', true);
+        if (file.size > 10 * 1024 * 1024) return say('The PDF must be 10 MB or smaller.', true);
+        if (!byId('proposalView').hidden && !confirm('Replace your current PDF? The old file will be deleted.')) return;
+
+        byId('proposalUpload').disabled = true;
+        say('Uploading...', false);
+        try {
+            const response = await fetch(`${PROPOSAL_API}/mine?filename=${encodeURIComponent(file.name)}`, {
+                method: 'PUT', headers: { ...proposalAuth(), 'Content-Type': 'application/pdf' }, body: file
+            });
+            if (response.status === 401) { signOut(); return; }
+            if (!response.ok) {
+                const data = await response.json().catch(() => ({}));
+                say(typeof data.detail === 'string' ? data.detail : 'The upload failed. Please try again.', true);
+            } else {
+                byId('proposalForm').reset();
+                say('Your proposal was uploaded.', false);
+                await loadProposal();
+            }
+        } catch {
+            say('The upload failed. Check that the server is running.', true);
+        }
+        byId('proposalUpload').disabled = false;
+    });
+
+    loadProposal();
+})();
+</script>
 <script>
         const userRole = localStorage.getItem('user_role');
         const username = localStorage.getItem('username');
@@ -80,8 +155,10 @@
         
         async function checkExistingAssignment() {
             try {
-                const url = `http://localhost:8000/api/assignments/check/${username}`;
-                const response = await fetch(url);
+                const url = `http://localhost:8000/api/assignments/check/${encodeURIComponent(username)}`;
+                const response = await fetch(url, { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } });
+                if (response.status === 401) { signOut(); return; }
+                if (!response.ok) return;
                 const data = await response.json();
                 
                 if (data.has_locked) {
@@ -91,8 +168,8 @@
                             <h1 style="color:#065f46; font-size:26px; margin-bottom:10px;">🔒 ADVISER ASSIGNMENT LOCKED</h1>
                             <p style="color:#047857; font-size:16px; margin-bottom:20px;">Your capstone research group selection process is complete.</p>
                             <div style="background:white; padding:20px; border-radius:6px; text-align:left; border:1px solid #d1fae5;">
-                                <p style="margin:5px 0;"><strong>Research Title:</strong> ${data.details.project_title}</p>
-                                <p style="margin:5px 0;"><strong>Assigned Adviser:</strong> ${data.details.adviser_name}</p>
+                                <p style="margin:5px 0;"><strong>Research Title:</strong> ${escapeHtml(data.details.project_title)}</p>
+                                <p style="margin:5px 0;"><strong>Assigned Adviser:</strong> ${escapeHtml(data.details.adviser_name)}</p>
                                 <p style="margin:5px 0; color:#6b7280; font-size:13px;"><strong>Timestamp Confirmed:</strong> ${localTime}</p>
                             </div>
                             <p style="color:#6b7280; font-size:13px; margin-top:20px;">Please connect with your locked faculty adviser to initiate your thesis methodologies.</p>
@@ -102,39 +179,40 @@
             } catch (err) { console.error(err); }
         }
 
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
+        let shownAdvisers = [];
+
         function renderResults(data) {
             const resultsWrapper = document.getElementById('resultsWrapper');
             if (!resultsWrapper) return;
-            resultsWrapper.innerHTML = '';
+            shownAdvisers = data;
 
-            data.forEach((adviser, index) => {
-                const isAvailable = adviser.status === "AVAILABLE";
-                const elementClass = isAvailable ? 'result-item available' : 'result-item';
-                const badgeClass = isAvailable ? 'badge' : 'badge red';
+            if (!data.length) {
+                resultsWrapper.innerHTML = `<p class="status-msg">No adviser skills matched your keywords. Separate them with commas, and check that they name the technologies or skills your project needs, for example: Android, MySQL, encryption.</p>`;
+                return;
+            }
 
-                const safeName = adviser.name.replace(/'/g, "\\'");
-                const selectButtonMarkup = isAvailable ?
-                    `<button class="select-adv-btn" onclick="confirmAdviserSelection(${adviser.id}, '${safeName}')">Confirm and Select Advisor</button>` : '';
-
-                resultsWrapper.innerHTML += `
-                    <div class="${elementClass}">
-                        <div class="result-main">
-                            <div>
-                                <div class="rank-lbl">Recommendation Rank #${index + 1}</div>
-                                <div class="adv-name">${adviser.name}</div>
-                                <p class="adv-load">Capacity: <strong>${adviser.slots_status}</strong></p>
-                                <span class="${badgeClass}" style="margin-top:8px;">${adviser.status}</span>
-                            </div>
-                            <div>
-                                <div class="score-pct">${adviser.match_percentage}%</div>
-                                <div style="font-size:11px;color:#9ca3af;font-weight:500;text-align:right;">Composite Weight</div>
-                            </div>
+            resultsWrapper.innerHTML = `<p class="sort-note">Advisers are listed alphabetically by surname. This is not a ranking.</p>` +
+                data.map(adviser => `
+                    <div class="result-item${adviser.is_full ? '' : ' available'}">
+                        <div>
+                            <div class="adv-name">${escapeHtml(adviser.name)}</div>
+                            <p class="adv-load">Slots: <strong>${adviser.current_slots} of ${adviser.max_slots} filled</strong></p>
+                            ${adviser.is_full ? '<span class="badge red">Full</span>' : ''}
                         </div>
-                        <button type="button" class="why-toggle" onclick="viewBreakdown(${adviser.id})">Why this match? →</button>
-                        ${selectButtonMarkup}
+                        <div>
+                            <p class="adv-load">Matched keywords:</p>
+                            <ul class="skill-chips">${adviser.matched_keywords.map(k => `<li>${escapeHtml(k)}</li>`).join('')}</ul>
+                        </div>
+                        <button type="button" class="why-toggle" onclick="viewBreakdown(${Number(adviser.id)})">Why recommended? →</button>
+                        ${adviser.is_full
+                            ? '<button type="button" class="select-adv-btn" disabled>Full</button>'
+                            : `<button type="button" class="select-adv-btn" onclick="confirmAdviserSelection(${Number(adviser.id)})">Select adviser</button>`}
                     </div>
-                `;
-            });
+                `).join('');
         }
 
         // Restores the last search's form fields + results list from sessionStorage, so
@@ -146,7 +224,7 @@
             // Results and the payload that produced them are only ever written together
             // (see the submit handler). If one is missing, the other is stale/orphaned
             // data (e.g. saved by an older version of this page) and showing results
-            // without knowing what title/abstract/keywords produced them would be
+            // without knowing what title/keywords produced them would be
             // misleading. Wipe the leftovers and start clean instead of restoring.
             if (!rawResults || !rawPayload) {
                 sessionStorage.removeItem('lastRecommendResults');
@@ -157,13 +235,15 @@
 
             try {
                 const data = JSON.parse(rawResults);
+                // Results saved by the old scoring version have no "matches": discard them.
+                if (!Array.isArray(data) || !data.every(a => Array.isArray(a.matches) && Array.isArray(a.matched_keywords))) throw new Error('Old results');
                 const payload = JSON.parse(rawPayload);
+                // Results from the older form may have matched words in an abstract: discard them.
+                if ('abstract' in payload) throw new Error('Old results');
 
                 const titleEl = document.getElementById('title');
-                const abstractEl = document.getElementById('abstract');
                 const keywordsEl = document.getElementById('keywords');
                 if (titleEl) titleEl.value = payload.title || '';
-                if (abstractEl) abstractEl.value = payload.abstract || '';
                 if (keywordsEl) keywordsEl.value = payload.keywords || '';
 
                 renderResults(data);
@@ -186,7 +266,7 @@
             if (resultsWrapper) {
                 resultsWrapper.innerHTML = `
                     <p class="status-msg">
-                        Submit your proposal details on the left to compute algorithmic recommendations.
+                        Submit your proposal details to see recommended advisers.
                     </p>
                 `;
             }
@@ -199,21 +279,21 @@
         document.getElementById('matchingForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const resultsWrapper = document.getElementById('resultsWrapper');
-            resultsWrapper.innerHTML = `<p style="text-align:center;color:#0b1f55;font-weight:600;padding:40px 0;">Computing composite criteria weights matrix...</p>`;
+            resultsWrapper.innerHTML = `<p style="text-align:center;color:#0b1f55;font-weight:600;padding:40px 0;">Looking for advisers with matching skills...</p>`;
 
             const payload = {
                 title: document.getElementById('title').value,
-                abstract: document.getElementById('abstract').value,
                 keywords: document.getElementById('keywords').value
             };
 
             try {
                 const response = await fetch('http://localhost:8000/api/recommend', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
                     body: JSON.stringify(payload)
                 });
 
+                if (response.status === 401) { signOut(); return; }
                 if (!response.ok) throw new Error("API Failure");
                 const data = await response.json();
 
@@ -225,7 +305,7 @@
 
                 renderResults(data);
             } catch (error) {
-                resultsWrapper.innerHTML = `<p style="color:red;text-align:center;padding:40px 0;">Connection fault.</p>`;
+                resultsWrapper.innerHTML = `<p style="color:red;text-align:center;padding:40px 0;">Could not get recommendations. Check that the server is running.</p>`;
             }
         });
 
@@ -236,9 +316,13 @@
             window.location.href = `adviser-breakdown.html?id=${adviserId}`;
         }
 
-        async function confirmAdviserSelection(adviserId, adviserName) {
-            const projectTitle = document.getElementById('title').value;
-            const promptText = `Are you absolutely sure you want to select ${adviserName} as your locked research adviser?\n\nThis action will freeze your portal choices permanent.`;
+        async function confirmAdviserSelection(adviserId) {
+            const adviser = shownAdvisers.find(a => a.id === adviserId);
+            if (!adviser) return;
+            const adviserName = adviser.name;
+            // Use the title that produced these results, even if the box was edited afterwards.
+            const projectTitle = sessionStorage.getItem('lastProjectTitle') || document.getElementById('title').value;
+            const promptText = `Are you absolutely sure you want to select ${adviserName} as your locked research adviser?\n\nYou cannot change this choice yourself afterwards.`;
             
             const doubleCheck = confirm(promptText);
             if (!doubleCheck) return;
@@ -246,14 +330,13 @@
             try {
                 const response = await fetch('http://localhost:8000/api/assignments/lock', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        student_username: username,
-                        adviser_id: adviserId,
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+                    body: JSON.stringify({ adviser_id: adviserId,
                         project_title: projectTitle
                     })
                 });
 
+                if (response.status === 401) { signOut(); return; }
                 const data = await response.json();
                 if (response.ok) {
                     alert("Success! Your advisory selection has been locked into the registry.");
@@ -266,6 +349,7 @@
 
         checkExistingAssignment();
         restoreLastSearch();
-    </script>
+    
+</script>
 <script src="dashboard.js"></script>
 </body></html>

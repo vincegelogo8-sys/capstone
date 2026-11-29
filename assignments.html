@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Assignments | SKILLSYNC</title>
+    <link rel="stylesheet" href="design.css">
+    <link rel="stylesheet" href="app.css">
+</head>
+<body class="workspace antialiased">
+<div class="app-shell">
+    <!-- shell.js fills in the menu -->
+    <aside id="workspace-sidebar" class="sidebar" tabindex="-1">
+        <div class="sidebar-brand-row">
+            <a href="#" class="sidebar-brand"><img src="assets/logo.png" alt=""> <span>SKILLSYNC</span></a>
+            <button type="button" class="sidebar-collapse-toggle" data-sidebar-collapse aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+            <button type="button" class="button button-secondary sidebar-close" data-sidebar-close>Close</button>
+        </div>
+        <p class="sidebar-caption"></p>
+        <nav class="sidebar-navigation" aria-label="Main navigation"></nav>
+        <p class="sidebar-footer">Research Adviser Recommendation System</p>
+    </aside>
+    <div class="sidebar-overlay" data-sidebar-overlay hidden></div>
+
+    <div class="app-main">
+        <header class="topbar topbar-hero" style="--hero-photo: url('assets/hero.jpg')">
+            <div class="topbar-heading">
+                <button type="button" class="button button-secondary menu-toggle" data-sidebar-toggle>&#9776; <span data-sidebar-toggle-label>Menu</span></button>
+                <div class="hero-welcome">
+                    <span class="user-avatar hero-avatar"><span class="user-avatar-initials"></span></span>
+                    <div class="hero-text">
+                        <p class="hero-kicker">Welcome back,</p>
+                        <p class="hero-name"></p>
+                        <p class="hero-tagline"></p>
+                    </div>
+                </div>
+            </div>
+            <details class="account-menu" data-dropdown>
+                <summary class="account-trigger"><span class="user-avatar account-avatar"><span class="user-avatar-initials"></span></span><span class="account-name"></span><span class="account-role"></span><span class="account-mobile-label">Account</span></summary>
+                <div class="account-panel">
+                    <div class="account-panel-header"><p class="font-semibold"></p><p class="mt-1 text-sm text-gray-500" id="panelRole"></p></div>
+                </div>
+            </details>
+        </header>
+
+        <main class="page-content has-hero feature-main">
+            <header class="workspace-page-header"><div class="page-title"><h1 id="pageHeading">Assignments</h1></div></header>
+            <div class="feature">
+                <div class="card">
+                    <h2 id="cardHeading">Assignments</h2>
+                    <p id="loadSummary" hidden></p>
+                    <div class="tabs" id="viewTabs" aria-label="Assignment view" hidden>
+                        <button type="button" data-view="grouped">Grouped by adviser</button>
+                        <button type="button" data-view="list">Flat list</button>
+                    </div>
+                    <div class="toolbar">
+                        <input id="search" type="search" placeholder="Search by name or project title" aria-label="Search assignments">
+                    </div>
+                    <div id="results" aria-live="polite"><p class="status-msg">Loading assignments...</p></div>
+                    <nav class="pagination" id="pager" aria-label="Pagination" hidden>
+                        <p class="pagination-note" id="pageNote"></p>
+                        <div class="pagination-links">
+                            <button type="button" class="button button-secondary" id="prevPage">Previous</button>
+                            <button type="button" class="button button-secondary" id="nextPage">Next</button>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    // This one page serves all three roles.
+    const PAGE_ROLE = ['student', 'teacher', 'admin'].includes(localStorage.getItem('user_role'))
+        ? localStorage.getItem('user_role') : 'student';
+</script>
+<script src="shell.js"></script>
+<script src="proposal-view.js"></script>
+<script>
+    const PER_PAGE = 10;
+    const TEXT = {
+        student: { title: 'Adviser Assignments', role: 'Student', tagline: 'Dream. Learn. Achieve.' },
+        teacher: { title: 'Assigned Students', role: 'Adviser', tagline: 'Teach. Guide. Inspire.' },
+        admin: { title: 'Adviser Assignments', role: 'Admin', tagline: 'Manage the system and keep ISATU connected.' },
+    }[PAGE_ROLE];
+
+    const byId = id => document.getElementById(id);
+    let assignments = [];
+    let proposals = null; // student username -> student id; null if the list could not be loaded
+    let view = PAGE_ROLE === 'admin' ? 'grouped' : 'list';
+    let page = 1;
+
+    document.title = `${TEXT.title} | SKILLSYNC`;
+    byId('pageHeading').textContent = byId('cardHeading').textContent = TEXT.title;
+    byId('panelRole').textContent = document.querySelector('.account-role').textContent = TEXT.role;
+    document.querySelector('.hero-tagline').textContent = TEXT.tagline;
+    byId('viewTabs').hidden = PAGE_ROLE !== 'admin';
+
+    // textContent keeps names and titles typed by users from being run as HTML.
+    function make(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+    }
+
+    function table(rows) {
+        const columns = [['Project title', a => a.project_title || 'Untitled project']];
+        if (PAGE_ROLE !== 'student') columns.push(['Student', a => a.student_username]);
+        if (PAGE_ROLE !== 'teacher') columns.push(['Adviser', a => a.adviser_name]);
+        columns.push(['Assigned', a => new Date(a.assigned_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })]);
+
+        columns.push(['Concept proposal', a => {
+            if (!proposals) return 'Unavailable';
+            const studentId = proposals.get(a.student_username.toLowerCase());
+            if (!studentId) return 'Not uploaded';
+            const button = make('button', 'View PDF', 'button button-secondary');
+            button.type = 'button';
+            button.addEventListener('click', () => viewProposal(studentId));
+            return button;
+        }]);
+
+        const element = make('table');
+        const head = make('tr');
+        head.append(...columns.map(([label]) => make('th', label)));
+        const thead = make('thead');
+        thead.append(head);
+        const tbody = make('tbody');
+        rows.forEach(assignment => {
+            const row = make('tr');
+            row.append(...columns.map(([, value]) => {
+                const content = value(assignment);
+                const cell = make('td');
+                cell.append(content ?? ''); // append() adds text as text, never as HTML
+                return cell;
+            }));
+            tbody.append(row);
+        });
+        element.append(thead, tbody);
+        const wrap = make('div', undefined, 'table-wrap');
+        wrap.append(element);
+        return wrap;
+    }
+
+    function render() {
+        const query = byId('search').value.trim().toLowerCase();
+        const matches = assignments.filter(a =>
+            `${a.project_title || ''} ${a.student_username} ${a.adviser_name}`.toLowerCase().includes(query));
+
+        document.querySelectorAll('[data-view]').forEach(button => {
+            const active = button.dataset.view === view;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-pressed', String(active));
+        });
+
+        const pages = Math.max(1, Math.ceil(matches.length / PER_PAGE));
+        page = Math.min(page, pages);
+        byId('pager').hidden = view === 'grouped' || pages === 1;
+        byId('pageNote').textContent = `Page ${page} of ${pages} (${matches.length} results)`;
+        byId('prevPage').disabled = page === 1;
+        byId('nextPage').disabled = page === pages;
+
+        if (!matches.length) {
+            byId('results').replaceChildren(make('p', query ? 'No matching assignments.' : 'No assignments yet.', 'status-msg'));
+            return;
+        }
+        if (view === 'grouped') {
+            const groups = new Map();
+            matches.forEach(a => {
+                if (!groups.has(a.adviser_name)) groups.set(a.adviser_name, []);
+                groups.get(a.adviser_name).push(a);
+            });
+            byId('results').replaceChildren(...[...groups].sort(([a], [b]) => a.localeCompare(b)).flatMap(
+                ([name, rows]) => [make('h3', `${name} (${rows.length})`), table(rows)]));
+            return;
+        }
+        byId('results').replaceChildren(table(matches.slice((page - 1) * PER_PAGE, page * PER_PAGE)));
+    }
+
+    byId('search').addEventListener('input', () => { page = 1; render(); });
+    byId('prevPage').addEventListener('click', () => { page -= 1; render(); });
+    byId('nextPage').addEventListener('click', () => { page += 1; render(); });
+    document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
+        view = button.dataset.view;
+        page = 1;
+        render();
+    }));
+
+    async function loadProposals() {
+        try {
+            const response = await fetch(PROPOSAL_API, { headers: proposalAuth() });
+            if (!response.ok) throw new Error();
+            proposals = new Map((await response.json()).map(p => [p.student_username.toLowerCase(), p.student_id]));
+        } catch {
+            proposals = null;
+        }
+    }
+
+    async function load() {
+        try {
+            const response = await fetch('http://localhost:8000/api/dashboard', {
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+            });
+            if (response.status === 401) return signOut();
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            showName(data.name);
+            assignments = data.assignments;
+            await loadProposals();
+            if (data.load) {
+                const { current_slots: used, max_slots: max } = data.load;
+                byId('loadSummary').textContent = `${used} of ${max} slots filled${used >= max ? ' (FULL)' : ''}`;
+                byId('loadSummary').hidden = false;
+            }
+            render();
+        } catch {
+            byId('results').replaceChildren(make('p', 'Cannot reach the server. Check that the backend is running.', 'status-msg'));
+        }
+    }
+    load();
+</script>
+</body>
+</html>

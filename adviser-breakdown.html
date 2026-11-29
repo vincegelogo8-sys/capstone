@@ -1,203 +1,94 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Why this match? | SKILLSYNC</title><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="app.css"></head><body class="workspace antialiased"><div class="app-shell">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Why recommended? | SKILLSYNC</title><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="app.css"></head><body class="workspace antialiased"><div class="app-shell">
 <aside id="workspace-sidebar" class="sidebar" tabindex="-1"><div class="sidebar-brand-row"><a href="student_dashboard.html" class="sidebar-brand"><img src="assets/logo.png" alt=""> <span>SKILLSYNC</span></a><button type="button" class="sidebar-collapse-toggle" data-sidebar-collapse><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><button type="button" class="button button-secondary sidebar-close" data-sidebar-close>Close</button></div>
 <p class="sidebar-caption">Student Workspace</p><nav class="sidebar-navigation"><div class="nav-group"><a href="student_dashboard.html" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1" /><rect x="13" y="3" width="8" height="5" rx="1" /><rect x="13" y="10" width="8" height="11" rx="1" /><rect x="3" y="13" width="8" height="8" rx="1" /></svg><span class="nav-label">Dashboard</span></a><a href="index.html" class="nav-item active"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></svg><span class="nav-label">Research Proposals</span></a><a href="#" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16l2 11v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4z" /><path d="M2 15h6l2 3h4l2-3h6" /></svg><span class="nav-label">Adviser Requests</span></a><a href="#" class="nav-item" data-open-modal="all-assignments-modal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="18" rx="2" /><path d="M9 4.5h6a1.5 1.5 0 0 0-1.5-1.5h-3A1.5 1.5 0 0 0 9 4.5zM8 13l2.5 2.5L16 10" /></svg><span class="nav-label">Adviser Assignments</span></a></div><div class="nav-group"><p class="nav-group-label">Profile</p><a href="#" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg><span class="nav-label">Student Profile</span></a></div><div class="nav-group nav-account"><a href="#" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.4.8l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.4-.8l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.6l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.4-.8l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.4.8l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.6z" transform="translate(-1 -2)" /></svg><span class="nav-label">Account Settings</span></a><button type="button" class="nav-item nav-logout" data-logout><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg><span class="nav-label">Logout</span></button></div></nav><p class="sidebar-footer">Research Adviser Recommendation System</p></aside><div class="sidebar-overlay" data-sidebar-overlay hidden></div>
 <div class="app-main"><header class="topbar topbar-hero" style="--hero-photo:url('assets/hero.jpg')"><div class="topbar-heading"><button type="button" class="button button-secondary menu-toggle" data-sidebar-toggle>&#9776; <span data-sidebar-toggle-label>Menu</span></button><div class="hero-welcome"><span class="user-avatar hero-avatar"><span class="user-avatar-initials"></span><span class="user-avatar-badge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 10 10-5 10 5-10 5zM6 12v5c3.5 3 8.5 3 12 0v-5M22 10v6" /></svg></span></span><div class="hero-text"><p class="hero-kicker">Welcome back,</p><p class="hero-name"></p><p class="hero-tagline">Dream. Learn. Achieve.</p></div></div></div>
 <details class="account-menu" data-dropdown><summary class="account-trigger"><span class="user-avatar account-avatar"><span class="user-avatar-initials"></span></span><span class="account-name"></span><span class="account-role">Student</span><span class="account-mobile-label">Account</span><svg class="account-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div class="account-panel"><div class="account-panel-header"><p class="font-semibold"></p><p class="mt-1 text-sm text-gray-500">Student</p></div><a href="#">Profile</a><a href="#">Settings</a><button type="button" data-logout>Logout</button></div></details></header>
-<main class="page-content has-hero feature-main"><header class="workspace-page-header"><div class="page-title"><h1>Why this match?</h1></div></header><div class="page-section active"><div class="feature">
+<main class="page-content has-hero feature-main"><header class="workspace-page-header"><div class="page-title"><h1>Why recommended?</h1></div></header><div class="page-section active"><div class="feature">
 <p><button type="button" class="button button-secondary" onclick="goBack()">&larr; Back to results</button></p>
 <div class="container">
-        <div class="card" id="breakdownCard">
-            <p class="status-msg">Loading adviser breakdown...</p>
-        </div>
+    <div class="card" id="breakdownCard">
+        <p class="status-msg">Loading explanation...</p>
     </div>
-
-    
-    
-
+</div>
 </div></div></main></div></div><dialog id="all-assignments-modal" class="list-modal"><div class="list-modal-header"><h2>All Assignments <span class="list-modal-count">(0)</span></h2><button type="button" class="button button-secondary" data-close-modal>Close</button></div><div class="list-modal-body"></div></dialog><script>const PAGE_ROLE = "student";</script>
 <script src="shell.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
-        const BREAKDOWN_COLORS = ['#1d3f9e', '#eb6834', '#1baf7a', '#eda100'];
+function goBack() {
+    window.location.href = 'index.html';
+}
 
-        function goBack() {
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function getAdviserFromStorage() {
+    const id = new URLSearchParams(window.location.search).get('id');
+    try {
+        const results = JSON.parse(sessionStorage.getItem('lastRecommendResults') || '[]');
+        const adviser = results.find(a => String(a.id) === String(id));
+        return adviser && Array.isArray(adviser.matched_keywords) ? adviser : null;
+    } catch (err) {
+        return null;
+    }
+}
+
+function render() {
+    const card = document.getElementById('breakdownCard');
+    const adviser = getAdviserFromStorage();
+
+    if (!adviser) {
+        card.innerHTML = `<p class="status-msg">We couldn't find that adviser in your results. Go back and search again.</p>`;
+        return;
+    }
+
+    // One section per skill name (category), listing the student's keywords in it.
+    const sections = adviser.matches.map(match => `
+        <section class="skill-group" style="margin-top:16px;">
+            <h3 style="margin-bottom:4px;">${escapeHtml(match.skill)}</h3>
+            ${match.found.map(hit => `
+                <div style="margin-top:12px;">
+                    <p>Your keyword: <strong>&ldquo;${escapeHtml(hit.word)}&rdquo;</strong></p>
+                    <p><strong>Why it is under ${escapeHtml(match.skill)}:</strong> ${escapeHtml(hit.reason)}</p>
+                </div>`).join('')}
+        </section>`).join('');
+
+    card.innerHTML = `
+        <h2>Why was ${escapeHtml(adviser.name)} recommended?</h2>
+        <p>${escapeHtml(adviser.name)} has the skills below. Your keywords are grouped under the skill they belong to.</p>
+        ${sections}
+        <p class="adv-load" style="margin-top:16px;">Slots: <strong>${adviser.current_slots} of ${adviser.max_slots} filled</strong></p>
+        ${adviser.is_full
+            ? '<span class="badge red">Full</span><button type="button" class="select-adv-btn" disabled>Full</button>'
+            : '<button type="button" class="select-adv-btn" id="selectButton">Select adviser</button>'}
+    `;
+
+    const selectButton = document.getElementById('selectButton');
+    if (selectButton) selectButton.addEventListener('click', () => confirmAdviserSelection(adviser));
+}
+
+async function confirmAdviserSelection(adviser) {
+    const username = localStorage.getItem('username');
+    const projectTitle = sessionStorage.getItem('lastProjectTitle') || '';
+    if (!confirm(`Are you sure you want to select ${adviser.name} as your research adviser?\n\nYou cannot change this choice yourself afterwards.`)) return;
+
+    try {
+        const response = await fetch('http://localhost:8000/api/assignments/lock', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+            body: JSON.stringify({ adviser_id: adviser.id, project_title: projectTitle })
+        });
+        if (response.status === 401) { signOut(); return; }
+        const data = await response.json();
+        if (response.ok) {
+            alert('Your adviser selection has been saved.');
             window.location.href = 'index.html';
+        } else {
+            alert('Error: ' + data.detail);
         }
+    } catch (err) { alert('Could not reach the server.'); }
+}
 
-        function getAdviserFromStorage() {
-            const params = new URLSearchParams(window.location.search);
-            const id = params.get('id');
-            if (!id) return null;
-
-            const raw = sessionStorage.getItem('lastRecommendResults');
-            if (!raw) return null;
-
-            try {
-                const results = JSON.parse(raw);
-                return results.find(a => String(a.id) === String(id)) || null;
-            } catch (err) {
-                return null;
-            }
-        }
-
-        // Derives 1-2 initials from an adviser's name for the placeholder photo, skipping
-        // common academic titles so "Prof. Hance Tipolo" becomes "HT" rather than "PH".
-        function getInitials(name) {
-            const titleWords = new Set(['prof.', 'prof', 'dr.', 'dr', 'mr.', 'mr', 'mrs.', 'mrs', 'ms.', 'ms', 'engr.', 'engr']);
-            const parts = name.split(' ').filter(w => w && !titleWords.has(w.toLowerCase()));
-            if (parts.length === 0) return name.slice(0, 2).toUpperCase();
-            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-        }
-
-        function render() {
-            const card = document.getElementById('breakdownCard');
-            const adviser = getAdviserFromStorage();
-
-            if (!adviser) {
-                card.innerHTML = `
-                    <p class="status-msg">
-                        We couldn't find that adviser's data. This usually happens if the page was
-                        opened directly rather than from your results list.
-                    </p>
-                    <button class="select-adv-btn" style="background-color:#0b1f55;" onclick="goBack()">Back to results</button>
-                `;
-                return;
-            }
-
-            const isAvailable = adviser.status === "AVAILABLE";
-            const badgeClass = isAvailable ? 'badge' : 'badge red';
-            const safeName = adviser.name.replace(/'/g, "\\'");
-            const selectButtonMarkup = isAvailable
-                ? `<button class="select-adv-btn" onclick="confirmAdviserSelection(${adviser.id}, '${safeName}')">Confirm and Select Advisor</button>`
-                : '';
-
-            const factors = [
-                {
-                    label: "Research topic alignment",
-                    raw: adviser.score_topic_match,
-                    weight: 0.50,
-                    detail: "How closely your title, abstract, and keywords match this adviser's generated expertise profile (TF-IDF + cosine similarity)."
-                },
-                {
-                    label: "Academic background",
-                    raw: adviser.score_edu_background,
-                    weight: 0.20,
-                    detail: "Adviser's academic standing, current position, and years of professional experience."
-                },
-                {
-                    label: "Advisory availability",
-                    raw: adviser.score_workload,
-                    weight: 0.15,
-                    detail: `Open capacity based on ${adviser.slots_status}.`
-                },
-                {
-                    label: "Domain proficiency",
-                    raw: adviser.score_proficiency,
-                    scale: 5,
-                    weight: 0.15,
-                    detail: `Strongest rated domain: ${adviser.top_skill_domain}.`
-                }
-            ];
-
-            const points = factors.map(f => +(f.raw * f.weight).toFixed(1));
-
-            const rows = factors.map((f, i) => {
-                const scale = f.scale || 100;
-                const pts = (f.raw * f.weight).toFixed(1);
-                return `
-                    <div class="breakdown-row">
-                        <div class="breakdown-label">
-                            <span><span class="legend-dot" style="background-color:${BREAKDOWN_COLORS[i]};"></span>${f.label} <span style="color:#9ca3af;">(${(f.weight*100).toFixed(0)}% weight)</span></span>
-                            <span class="pts">${f.raw.toFixed(1)}/${scale} → +${pts} pts</span>
-                        </div>
-                        <div style="font-size:12px;color:#9ca3af;margin-top:3px;margin-left:15px;">${f.detail}</div>
-                    </div>
-                `;
-            }).join('');
-
-            card.innerHTML = `
-                <div class="header-row">
-                    <div>
-                        <div class="rank-lbl">Adviser match breakdown</div>
-                        <div style="display:flex; align-items:center; gap:12px; margin-top:6px;">
-                            <div class="adviser-photo" aria-hidden="true">${getInitials(adviser.name)}</div>
-                            <div>
-                                <div class="adv-name" style="margin:0;">${adviser.name}</div>
-                                <p class="adv-load" style="margin-top:4px;">Capacity: <strong>${adviser.slots_status}</strong></p>
-                                <span class="${badgeClass}">${adviser.status}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="score-pct">${adviser.match_percentage}%</div>
-                        <div style="font-size:11px;color:#9ca3af;font-weight:500;text-align:right;">Composite Weight</div>
-                    </div>
-                </div>
-                <div class="breakdown-chart-wrap">
-                    <canvas id="breakdownChart" role="img" aria-label="Pie chart showing ${adviser.name}'s composite score broken down by weighted points per factor"></canvas>
-                </div>
-                ${rows}
-                <div class="breakdown-note">Weighted points sum to this adviser's ${adviser.match_percentage}% composite score.</div>
-                ${selectButtonMarkup}
-            `;
-
-            new Chart(document.getElementById('breakdownChart'), {
-                type: 'pie',
-                data: {
-                    labels: factors.map(f => f.label),
-                    datasets: [{
-                        data: points,
-                        backgroundColor: BREAKDOWN_COLORS,
-                        borderColor: '#ffffff',
-                        borderWidth: 2
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: (ctx) => `${ctx.label}: ${ctx.parsed} pts`
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        async function confirmAdviserSelection(adviserId, adviserName) {
-            const username = localStorage.getItem('username');
-            const projectTitle = sessionStorage.getItem('lastProjectTitle') || '';
-            const promptText = `Are you absolutely sure you want to select ${adviserName} as your locked research adviser?\n\nThis action will freeze your portal choices permanent.`;
-
-            const doubleCheck = confirm(promptText);
-            if (!doubleCheck) return;
-
-            try {
-                const response = await fetch('http://localhost:8000/api/assignments/lock', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        student_username: username,
-                        adviser_id: adviserId,
-                        project_title: projectTitle
-                    })
-                });
-
-                const data = await response.json();
-                if (response.ok) {
-                    alert("Success! Your advisory selection has been locked into the registry.");
-                    window.location.href = 'index.html';
-                } else {
-                    alert("Error: " + data.detail);
-                }
-            } catch (err) { alert("Network transaction failure."); }
-        }
-
-        render();
-    </script>
+render();
+</script>
 <script src="dashboard.js"></script>
 </body></html>

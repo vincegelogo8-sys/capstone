@@ -1,0 +1,9 @@
+
+/* ===== Login and signup form spacing ===== */
+.auth-field { margin-top: 16px; }
+.auth-field > label { display: block; margin-bottom: 6px; }
+.auth-field > .auth-check { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.auth-submit { width: 100%; margin-top: 22px; }
+.auth-message { margin-top: 16px; }
+.auth-switch { margin-top: 20px; text-align: center; font-size: 13px; color: var(--text-secondary); }
+.auth-switch a { color: var(--accent); font-weight: 700; text-decoration: underline; }

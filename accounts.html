@@ -1,4 +1,24 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Accounts | SKILLSYNC</title><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="app.css"></head><body class="workspace antialiased"><div class="app-shell">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Accounts | SKILLSYNC</title><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="app.css"><style>
+    .feature .filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+    .feature .filters label { margin: 0; min-width: 160px; }
+    .feature select { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cfdaf5; border-radius: 10px; font-size: 14px; background: #fff; color: #1f2937; }
+    .feature select:disabled { opacity: .55; }
+    .feature .notice { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #f3d58a; border-radius: 10px; background: #fff8e6; color: #7a5200; font-size: 14px; }
+    .feature .bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; padding: 10px 12px; border: 1px solid #c9d6f4; border-radius: 10px; background: #eaf0ff; font-size: 14px; }
+    .feature .bulk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+    .feature .bulk-actions button, .feature .pager button { background: #0b1f55; color: #fff; border: 1px solid #0b1f55; border-radius: 10px; padding: 7px 12px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .feature .bulk-actions button.red { background: #b91c1c; border-color: #b91c1c; }
+    .feature .link-button { padding: 0; border: 0; background: none; color: #0b1f55; font-weight: 700; text-decoration: underline; cursor: pointer; }
+    .feature .pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; font-size: 14px; }
+    .feature .pager button:disabled { opacity: .4; cursor: default; }
+    .feature td input[type="checkbox"], .feature th input[type="checkbox"] { width: 16px; height: 16px; padding: 0; }
+    .feature td .sub { display: block; color: #6b7894; font-size: 12px; }
+    .feature td .badge { margin: 0; }
+    .feature dialog { max-width: 440px; max-height: 88vh; overflow-y: auto; }
+    .feature fieldset { margin: 0; padding: 0; border: 0; }
+    .feature .table-wrap table { min-width: 720px; }
+</style>
+</head><body class="workspace antialiased"><div class="app-shell">
 <aside id="workspace-sidebar" class="sidebar" tabindex="-1"><div class="sidebar-brand-row"><a href="admin_dashboard.html" class="sidebar-brand"><img src="assets/logo.png" alt=""> <span>SKILLSYNC</span></a><button type="button" class="sidebar-collapse-toggle" data-sidebar-collapse><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><button type="button" class="button button-secondary sidebar-close" data-sidebar-close>Close</button></div>
 <p class="sidebar-caption">Admin Workspace</p><nav class="sidebar-navigation"><div class="nav-group"><a href="admin_dashboard.html" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1" /><rect x="13" y="3" width="8" height="5" rx="1" /><rect x="13" y="10" width="8" height="11" rx="1" /><rect x="3" y="13" width="8" height="8" rx="1" /></svg><span class="nav-label">Dashboard</span></a><a href="#" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></svg><span class="nav-label">Research Proposals</span></a><a href="#" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16l2 11v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4z" /><path d="M2 15h6l2 3h4l2-3h6" /></svg><span class="nav-label">Adviser Requests</span></a><a href="#" class="nav-item" data-open-modal="all-assignments-modal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="18" rx="2" /><path d="M9 4.5h6a1.5 1.5 0 0 0-1.5-1.5h-3A1.5 1.5 0 0 0 9 4.5zM8 13l2.5 2.5L16 10" /></svg><span class="nav-label">Adviser Assignments</span></a><a href="#" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg><span class="nav-label">History</span></a></div><div class="nav-group"><p class="nav-group-label">Management</p><a href="accounts.html" class="nav-item active"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg><span class="nav-label">Accounts</span></a><a href="accounts.html#teacher" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" /></svg><span class="nav-label">Advisory Limits</span></a></div><div class="nav-group nav-account"><a href="#" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.4.8l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.4-.8l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.6l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.4-.8l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.4.8l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.6z" transform="translate(-1 -2)" /></svg><span class="nav-label">Account Settings</span></a><button type="button" class="nav-item nav-logout" data-logout><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg><span class="nav-label">Logout</span></button></div></nav><p class="sidebar-footer">Research Adviser Recommendation System</p></aside><div class="sidebar-overlay" data-sidebar-overlay hidden></div>
 <div class="app-main"><header class="topbar topbar-hero" style="--hero-photo:url('assets/hero.jpg')"><div class="topbar-heading"><button type="button" class="button button-secondary menu-toggle" data-sidebar-toggle>&#9776; <span data-sidebar-toggle-label>Menu</span></button><div class="hero-welcome"><span class="user-avatar hero-avatar"><span class="user-avatar-initials"></span><span class="user-avatar-badge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.4.8l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.4-.8l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.6l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.4-.8l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.4.8l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.6z" transform="translate(-1 -2)" /></svg></span></span><div class="hero-text"><p class="hero-kicker">Welcome back,</p><p class="hero-name"></p><p class="hero-tagline">Manage the system and keep ISATU connected.</p></div></div></div>
@@ -6,37 +26,66 @@
 <main class="page-content has-hero feature-main"><header class="workspace-page-header"><div class="page-title"><h1>Accounts</h1></div></header><div class="page-section active"><div class="feature">
 <div class="container">
         <div class="tabs">
-            <button id="tabStudent" onclick="showTab('student')">Students</button>
-            <button id="tabTeacher" onclick="showTab('teacher')">Advisers</button>
+            <button type="button" id="tabStudent">Students</button>
+            <button type="button" id="tabTeacher">Advisers</button>
         </div>
         <div class="card">
             <div class="toolbar">
-                <input id="search" placeholder="Search accounts" oninput="render()">
-                <button id="addBtn" onclick="openForm()"></button>
+                <input id="search" type="search" placeholder="Search name, email or username" maxlength="100" aria-label="Search accounts">
+                <button type="button" id="addBtn"></button>
             </div>
+            <div class="filters">
+                <label>Status
+                    <select id="filterStatus"><option value="all">All statuses</option><option value="active">Active</option><option value="deactivated">Deactivated</option></select>
+                </label>
+                <label class="student-only">Course <select id="filterCourse"><option value="">All courses</option></select></label>
+                <label class="student-only">Section <select id="filterSection" disabled><option value="">All sections</option></select></label>
+            </div>
+            <p id="notice" class="notice" hidden></p>
             <p id="message" role="status"></p>
+            <div id="bulkBar" class="bulk-bar" hidden>
+                <span id="selectionText"></span>
+                <button type="button" id="selectMatching" class="link-button" hidden></button>
+                <button type="button" id="clearSelection" class="link-button">Clear selection</button>
+                <span class="bulk-actions">
+                    <button type="button" id="bulkDeactivate" class="red">Deactivate selected</button>
+                    <button type="button" id="bulkActivate">Activate selected</button>
+                </span>
+            </div>
             <div class="table-wrap"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+            <div class="pager">
+                <button type="button" id="prevPage">Previous</button>
+                <span id="pageText"></span>
+                <button type="button" id="nextPage">Next</button>
+            </div>
         </div>
     </div>
 
     <dialog id="dialog">
         <form id="form">
             <h3 id="formTitle" style="margin-top:0;"></h3>
-            <div id="adviserFields">
-                <label for="name">Full name</label><input id="name" maxlength="255">
-                <label for="maxSlots">Maximum slots</label><input id="maxSlots" type="number" min="1" max="100">
-            </div>
-            <label for="username">Username</label><input id="username" maxlength="50" required>
-            <label for="password" id="passwordLabel"></label><input id="password" type="password" maxlength="255" autocomplete="new-password">
-            <p id="formError"></p>
+            <label for="name">Full name</label><input id="name" maxlength="255" required>
+            <label for="email">Email</label><input id="email" type="email" maxlength="255" required autocomplete="off">
+            <label for="username">Username</label><input id="username" maxlength="50" required autocomplete="off">
+            <fieldset id="studentFields">
+                <label for="studentNumber">Student number</label><input id="studentNumber" maxlength="50" required>
+                <label for="course">Course</label><select id="course" required></select>
+                <label for="yearLevel">Year level</label><select id="yearLevel" required></select>
+                <label for="section">Section</label><select id="section" required></select>
+            </fieldset>
+            <fieldset id="adviserFields">
+                <label for="department">Department</label><input id="department" maxlength="150" required>
+                <label for="maxSlots">Maximum slots</label><input id="maxSlots" type="number" min="1" max="100" required>
+            </fieldset>
+            <label for="password" id="passwordLabel"></label><input id="password" type="password" minlength="8" maxlength="128" autocomplete="new-password">
+            <label for="passwordRepeat">Repeat password</label><input id="passwordRepeat" type="password" maxlength="128" autocomplete="new-password">
+            <p id="formError" role="alert"></p>
             <div class="dialog-btns">
-                <button type="button" class="button button-secondary" onclick="dialog.close()">Cancel</button>
-                <button type="submit">Save</button>
+                <button type="button" class="button button-secondary" id="cancelForm">Cancel</button>
+                <button type="submit" id="saveButton">Save</button>
             </div>
         </form>
     </dialog>
-
-    
 
 </div></div></main></div></div><dialog id="all-assignments-modal" class="list-modal"><div class="list-modal-header"><h2>All Assignments <span class="list-modal-count">(0)</span></h2><button type="button" class="button button-secondary" data-close-modal>Close</button></div><div class="list-modal-body"></div></dialog><script>const PAGE_ROLE = "admin";</script>
 <script src="shell.js"></script>
@@ -47,9 +96,15 @@
 
         const $ = id => document.getElementById(id);
         const dialog = $('dialog');
-        let accounts = { students: [], advisers: [] };
-        let tab = 'student';
+        let tab = location.hash === '#teacher' ? 'teacher' : 'student';
+        let data = null;          // the page of accounts now on screen
         let editing = null;
+        let page = 1;
+        let shownQuery = '';      // the filters that produced the rows on screen
+        let shownFilters = {};
+        let selected = new Set();
+        let allMatching = false;
+        let requestNumber = 0;
 
         async function api(path, method = 'GET', body) {
             const response = await fetch(API + path, {
@@ -57,10 +112,10 @@
                 headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                 body: body ? JSON.stringify(body) : undefined
             }).catch(() => { throw new Error('Cannot reach the server. Is it running?'); });
-            if (response.status === 401) { logout(); }
-            const data = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Request failed.');
-            return data;
+            if (response.status === 401) { signOut(); }
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(typeof result.detail === 'string' ? result.detail : 'Request failed.');
+            return result;
         }
 
         function say(text, isError = false) {
@@ -68,123 +123,332 @@
             $('message').style.color = isError ? '#dc2626' : '#047857';
         }
 
-        async function load() {
-            try { accounts = await api('/accounts'); render(); }
-            catch (error) { say(error.message, true); }
+        function currentFilters() {
+            return {
+                status: $('filterStatus').value,
+                course: tab === 'student' ? $('filterCourse').value : '',
+                section: tab === 'student' ? $('filterSection').value : '',
+                q: $('search').value.trim()
+            };
         }
 
-        function showTab(role) { tab = role; $('search').value = ''; say(''); render(); }
+        function clearSelection() { selected = new Set(); allMatching = false; }
+
+        async function load() {
+            const mine = ++requestNumber;
+            const filters = currentFilters();
+            const query = new URLSearchParams({ role: tab, page, ...filters }).toString();
+            try {
+                const result = await api(`/accounts?${query}`);
+                if (mine !== requestNumber) return; // a newer search has already started
+                // The selection is only kept while the same rows are on screen.
+                if (query !== shownQuery) clearSelection();
+                data = result;
+                page = result.page;
+                shownQuery = query;
+                shownFilters = filters;
+                fillOptions();
+                render();
+            } catch (error) {
+                if (mine !== requestNumber) return;
+                data = null;
+                clearSelection();
+                $('rows').replaceChildren();
+                updateBulkBar();
+                say(error.message, true);
+            }
+        }
+
+        // A new filter starts again at page 1 with nothing selected.
+        function reload() { page = 1; clearSelection(); updateBulkBar(); load(); }
+
+        function addOption(select, value, label) {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = label;
+            select.appendChild(option);
+        }
+
+        function fillOptions() {
+            if ($('course').options.length) return; // only needed once
+            const { courses, sections, year_levels: years } = data.options;
+            addOption($('course'), '', 'Select course');
+            courses.forEach(c => { addOption($('course'), c, c); addOption($('filterCourse'), c, c); });
+            addOption($('yearLevel'), '', 'Select year level');
+            years.forEach(y => addOption($('yearLevel'), y.value, y.label));
+            addOption($('section'), '', 'Select section');
+            sections.forEach(x => { addOption($('section'), x, x); addOption($('filterSection'), x, x); });
+        }
 
         // textContent keeps names typed by users from being run as HTML.
-        function cell(row, text, tag = 'td') {
+        function cell(row, text, tag = 'td', note = '') {
             const element = document.createElement(tag);
             element.textContent = text;
+            if (note) {
+                const small = document.createElement('span');
+                small.className = 'sub';
+                small.textContent = note;
+                element.appendChild(small);
+            }
             row.appendChild(element);
             return element;
         }
 
         function actionButton(parent, label, style, onClick) {
             const button = document.createElement('button');
+            button.type = 'button';
             button.textContent = label;
             button.className = style;
             button.onclick = onClick;
             parent.appendChild(button);
         }
 
-        function render() {
+        function checkbox(label, checked, onChange) {
+            const box = document.createElement('input');
+            box.type = 'checkbox';
+            box.checked = checked;
+            box.setAttribute('aria-label', label);
+            box.onchange = () => onChange(box.checked);
+            return box;
+        }
+
+        function showTabs() {
             const isStudent = tab === 'student';
             $('tabStudent').className = isStudent ? 'active' : '';
             $('tabTeacher').className = isStudent ? '' : 'active';
+            $('tabStudent').textContent = data ? `Students (${data.counts.student})` : 'Students';
+            $('tabTeacher').textContent = data ? `Advisers (${data.counts.teacher})` : 'Advisers';
             $('addBtn').textContent = isStudent ? '+ Add student' : '+ Add adviser';
+            document.querySelectorAll('.student-only').forEach(e => e.hidden = !isStudent);
+            $('filterSection').disabled = !$('filterCourse').value;
+        }
+
+        function render() {
+            showTabs();
+            const isStudent = tab === 'student';
+            $('notice').hidden = !data.missing_email;
+            $('notice').textContent = data.missing_email
+                ? `${data.missing_email} account(s) still have no email. Click Edit to complete their details.` : '';
 
             const header = document.createElement('tr');
-            (isStudent ? ['Username', 'Chosen adviser', 'Project title', ''] : ['Name', 'Username', 'Slots used', ''])
+            if (isStudent) {
+                const th = cell(header, '', 'th');
+                const allOnPage = data.accounts.length > 0 && data.accounts.every(a => selected.has(a.id));
+                const box = checkbox('Select all students on this page', allMatching || allOnPage, on => {
+                    allMatching = false;
+                    selected = new Set(on ? data.accounts.map(a => a.id) : []);
+                    render();
+                });
+                box.disabled = allMatching || !data.accounts.length;
+                th.appendChild(box);
+            }
+            (isStudent ? ['Student', 'Student number', 'Course and section', 'Adviser', 'Status', '']
+                       : ['Adviser', 'Department', 'Slots used', 'Status', ''])
                 .forEach(text => cell(header, text, 'th'));
             $('head').replaceChildren(header);
             $('rows').replaceChildren();
 
-            const query = $('search').value.toLowerCase();
-            const list = (isStudent ? accounts.students : accounts.advisers)
-                .filter(a => `${a.username} ${a.name || ''} ${a.adviser_name || ''}`.toLowerCase().includes(query));
-
-            list.forEach(account => {
+            data.accounts.forEach(account => {
                 const row = document.createElement('tr');
+                const who = `${account.email || 'No email yet'} · ${account.username}`;
                 if (isStudent) {
-                    cell(row, account.username);
-                    cell(row, account.adviser_name || 'None yet');
-                    cell(row, account.project_title || '-');
+                    const box = checkbox(`Select ${account.name || account.username}`,
+                        allMatching || selected.has(account.id), on => {
+                            on ? selected.add(account.id) : selected.delete(account.id);
+                            render();
+                        });
+                    box.disabled = allMatching;
+                    cell(row, '').appendChild(box);
+                    cell(row, account.name || account.username, 'td', who);
+                    cell(row, account.student_number || '—');
+                    const year = data.options.year_levels.find(y => y.value === account.year_level);
+                    cell(row, account.course || '—', 'td',
+                        account.course ? `${year ? year.label : ''}, Section ${account.section}` : '');
+                    cell(row, account.adviser_name || 'None yet', 'td', account.project_title || '');
                 } else {
-                    cell(row, account.name);
-                    cell(row, account.username);
+                    cell(row, account.name, 'td', who);
+                    cell(row, account.department || '—');
                     cell(row, `${account.current_slots} / ${account.max_slots}`);
                 }
+                const badge = document.createElement('span');
+                badge.className = account.active ? 'badge' : 'badge red';
+                badge.textContent = account.active ? 'Active' : 'Deactivated';
+                cell(row, '').appendChild(badge);
+
                 const actions = cell(row, '');
                 actions.className = 'actions';
                 actionButton(actions, 'Edit', '', () => openForm(account));
-                if (isStudent && account.assignment_id) actionButton(actions, 'Unlock adviser', 'gray', () => unlock(account));
-                actionButton(actions, 'Delete', 'red', () => remove(account));
+                if (isStudent && account.assignment_id) actionButton(actions, 'Unlock adviser', 'button-secondary', () => unlock(account));
+                actionButton(actions, account.active ? 'Deactivate' : 'Activate', account.active ? 'red' : '',
+                    () => changeOne(account));
                 $('rows').appendChild(row);
             });
-            if (!list.length) {
+            if (!data.accounts.length) {
                 const row = document.createElement('tr');
-                cell(row, 'No accounts found.').colSpan = 4;
+                cell(row, 'No accounts found.').colSpan = isStudent ? 7 : 5;
                 $('rows').appendChild(row);
             }
+
+            $('pageText').textContent = `Page ${data.page} of ${data.pages} · ${data.total} account(s)`;
+            $('prevPage').disabled = data.page <= 1;
+            $('nextPage').disabled = data.page >= data.pages;
+            updateBulkBar();
         }
 
+        function updateBulkBar() {
+            const count = allMatching ? data?.total : selected.size;
+            $('bulkBar').hidden = tab !== 'student' || !data || !count;
+            if ($('bulkBar').hidden) return;
+            $('selectionText').textContent = allMatching
+                ? `All ${count} students matching these filters are selected.`
+                : `${count} student(s) selected on this page.`;
+            const wholePage = selected.size === data.accounts.length;
+            $('selectMatching').hidden = allMatching || !wholePage || data.total <= data.accounts.length;
+            $('selectMatching').textContent = `Select all ${data.total} students matching these filters`;
+        }
+
+        // ---------- Activate and deactivate ----------
+        async function sendStatus(body) {
+            try {
+                const result = await api('/account-status', 'POST', body);
+                say(`${result.changed} account(s) ${body.action}d.`
+                    + (result.skipped ? ` ${result.skipped} skipped (already ${body.action}d or not found).` : ''));
+                clearSelection();
+                load();
+            } catch (error) { say(error.message, true); load(); }
+        }
+
+        function changeOne(account) {
+            const action = account.active ? 'deactivate' : 'activate';
+            const name = account.name || account.username;
+            let text = action === 'deactivate'
+                ? `Deactivate ${name}? They will be signed out and unable to sign in. Their records are kept and you can activate them again.`
+                : `Activate ${name}? They will be able to sign in again.`;
+            if (action === 'deactivate' && tab === 'teacher' && account.assigned_students)
+                text += `\n\nThis adviser has ${account.assigned_students} assigned student(s). They stay assigned. `
+                    + 'To let a student choose again, use Unlock adviser on the Students tab.';
+            if (confirm(text)) sendStatus({ action, role: tab, ids: [account.id] });
+        }
+
+        function changeSelected(action) {
+            const count = allMatching ? data.total : selected.size;
+            const text = action === 'deactivate'
+                ? `Deactivate ${count} student(s)? They will be signed out and unable to sign in. Their records are kept.`
+                : `Activate ${count} student(s)? They will be able to sign in again.`;
+            // Fixed now, so the server changes exactly what the admin saw.
+            const body = allMatching
+                ? { action, role: 'student', all_matching: true, expected_count: count, ...shownFilters }
+                : { action, role: 'student', ids: [...selected] };
+            if (confirm(text)) sendStatus(body);
+        }
+
+        async function unlock(account) {
+            if (!confirm(`Remove ${account.name || account.username}'s adviser choice so they can choose again?`)) return;
+            try { await api(`/accounts/student/${account.id}/assignment`, 'DELETE'); say('Adviser choice removed.'); load(); }
+            catch (error) { say(error.message, true); }
+        }
+
+        // ---------- Add and edit ----------
         function openForm(account = null) {
+            if (!data) return say('The account list has not loaded yet.', true);
             editing = account;
             const isAdviser = tab === 'teacher';
             $('form').reset();
             $('formError').textContent = '';
             $('formTitle').textContent = `${account ? 'Edit' : 'Add'} ${isAdviser ? 'adviser' : 'student'}`;
-            $('adviserFields').hidden = !isAdviser;
-            $('name').required = $('maxSlots').required = isAdviser;
-            $('maxSlots').disabled = !isAdviser;
+            // A disabled group is skipped by the browser's "required" checks.
+            $('studentFields').hidden = $('studentFields').disabled = isAdviser;
+            $('adviserFields').hidden = $('adviserFields').disabled = !isAdviser;
             $('name').value = account?.name || '';
-            $('maxSlots').value = account?.max_slots || 5;
+            $('email').value = account?.email || '';
             $('username').value = account?.username || '';
-            $('password').required = !account;
-            $('passwordLabel').textContent = account ? 'New password (leave blank to keep)' : 'Password';
+            $('studentNumber').value = account?.student_number || '';
+            $('course').value = account?.course || '';
+            $('yearLevel').value = account?.year_level || '';
+            $('section').value = account?.section || '';
+            $('department').value = account?.department || '';
+            $('maxSlots').value = account?.max_slots || 5;
+            $('password').required = $('passwordRepeat').required = !account;
+            $('passwordLabel').textContent = account
+                ? 'New password, at least 8 characters (leave blank to keep)'
+                : 'Initial password (at least 8 characters)';
             dialog.showModal();
         }
 
         $('form').addEventListener('submit', async event => {
             event.preventDefault();
+            if ($('password').value !== $('passwordRepeat').value) {
+                $('formError').textContent = 'The two passwords do not match.';
+                return;
+            }
+            const isStudent = tab === 'student';
             const body = {
                 username: $('username').value,
                 password: $('password').value || null,
+                email: $('email').value,
                 name: $('name').value,
-                max_slots: tab === 'teacher' ? Number($('maxSlots').value) : 5
+                student_number: isStudent ? $('studentNumber').value : '',
+                course: isStudent ? $('course').value : '',
+                year_level: isStudent ? Number($('yearLevel').value) : null,
+                section: isStudent ? $('section').value : '',
+                department: isStudent ? '' : $('department').value,
+                max_slots: isStudent ? 5 : Number($('maxSlots').value)
             };
+            const creating = !editing;
+            $('saveButton').disabled = true;
             try {
                 await api(`/accounts/${tab}${editing ? '/' + editing.id : ''}`, editing ? 'PUT' : 'POST', body);
                 dialog.close();
-                say('Account saved.');
+                say(creating ? 'Account created. Give the user their email and initial password.' : 'Account saved.');
                 load();
             } catch (error) { $('formError').textContent = error.message; }
+            finally { $('saveButton').disabled = false; }
         });
 
-        async function run(path, doneMessage) {
-            try { await api(path, 'DELETE'); say(doneMessage); load(); }
-            catch (error) { say(error.message, true); }
+        // ---------- Buttons, tabs and filters ----------
+        function showTab(role) {
+            if (role === tab && data) return;
+            tab = role;
+            data = null;
+            $('search').value = '';
+            $('filterStatus').value = 'all';
+            $('filterCourse').value = $('filterSection').value = '';
+            $('head').replaceChildren();
+            $('rows').replaceChildren();
+            say('');
+            showTabs();
+            reload();
         }
 
-        function unlock(account) {
-            if (confirm(`Remove ${account.username}'s adviser choice so they can choose again?`))
-                run(`/accounts/student/${account.id}/assignment`, 'Adviser choice removed.');
-        }
-
-        function remove(account) {
-            const warning = tab === 'teacher'
-                ? `Delete adviser ${account.name}? Their skill ratings are erased and assigned students must choose again.`
-                : `Delete student ${account.username}? Their adviser choice is removed too.`;
-            if (confirm(warning + ' This cannot be undone.')) run(`/accounts/${tab}/${account.id}`, 'Account deleted.');
-        }
-
-        if (location.hash === '#teacher') tab = 'teacher';
+        // shell.js also listens to these two tabs and updates the address and menu.
+        $('tabStudent').addEventListener('click', () => showTab('student'));
+        $('tabTeacher').addEventListener('click', () => showTab('teacher'));
         window.addEventListener('hashchange', () => showTab(location.hash === '#teacher' ? 'teacher' : 'student'));
-        if (token) { render(); load(); }
+
+        let searchTimer;
+        $('search').addEventListener('input', () => {
+            clearSelection();
+            updateBulkBar();
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(reload, 300);
+        });
+        $('filterStatus').addEventListener('change', reload);
+        $('filterSection').addEventListener('change', reload);
+        $('filterCourse').addEventListener('change', () => {
+            $('filterSection').value = '';
+            $('filterSection').disabled = !$('filterCourse').value;
+            reload();
+        });
+        $('prevPage').addEventListener('click', () => { page -= 1; load(); });
+        $('nextPage').addEventListener('click', () => { page += 1; load(); });
+        $('addBtn').addEventListener('click', () => openForm());
+        $('cancelForm').addEventListener('click', () => dialog.close());
+        $('selectMatching').addEventListener('click', () => { allMatching = true; render(); });
+        $('clearSelection').addEventListener('click', () => { clearSelection(); render(); });
+        $('bulkDeactivate').addEventListener('click', () => changeSelected('deactivate'));
+        $('bulkActivate').addEventListener('click', () => changeSelected('activate'));
+
+        if (token) { showTabs(); load(); }
     </script>
 <script src="dashboard.js"></script>
 </body></html>

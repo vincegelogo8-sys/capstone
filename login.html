@@ -3,47 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Login</title>
-    <style>
-        body { font-family: system-ui, sans-serif; background-color: #f3f4f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-        .login-card { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
-        h1 { color: #4338ca; margin-bottom: 24px; font-size: 24px; }
-        .form-group { margin-bottom: 20px; text-align: left; }
-        label { display: block; font-size: 14px; font-weight: 600; color: #4b5563; margin-bottom: 6px; }
-        input { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; }
-        .toggle-container { display: flex; align-items: center; gap: 8px; margin-top: 8px; text-align: left; }
-        .toggle-container input { width: auto; cursor: pointer; }
-        .toggle-container label { display: inline; font-size: 13px; color: #6b7280; font-weight: normal; cursor: pointer; }
-        button { width: 100%; background-color: #4338ca; color: white; border: none; padding: 12px; font-size: 16px; font-weight: 600; border-radius: 6px; cursor: pointer; margin-top: 15px; }
-        button:hover { background-color: #3730a3; }
-        .error-banner { color: #dc2626; font-size: 14px; margin-top: 15px; display: none; }
-    </style>
+    <title>Portal Login | SKILLSYNC</title>
+    <link rel="stylesheet" href="design.css">
 </head>
-<body>
+<body class="guest-page" style="--guest-photo: url('assets/hero.jpg')">
 
-    <div class="login-card">
-        <h1>Portal Login</h1>
+    <main class="login-card">
+        <a href="landing.html" class="guest-brand"><img src="assets/logo.png" alt=""> <span>SKILLSYNC</span></a>
+        <p class="guest-caption">Research Adviser Recommendation System</p>
+        <h1 class="login-title">Portal Login</h1>
+        <p class="text-sm text-gray-600">Sign in with your username or email, and your password.</p>
+
         <form id="loginForm">
-            <div class="form-group">
-                <label>Username</label>
-                <input type="text" id="username" placeholder="Enter your username" required>
+            <div class="auth-field">
+                <label for="username">Username or email</label>
+                <input type="text" id="username" placeholder="Enter your username or email" maxlength="255" autocomplete="username" required>
             </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="password" placeholder="Enter your password" required>
-                <!-- New Unhide Password Toggle -->
-                <div class="toggle-container">
+            <div class="auth-field">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+                <label class="auth-check">
                     <input type="checkbox" id="showPasswordCheckbox" onclick="togglePasswordVisibility()">
-                    <label for="showPasswordCheckbox">Show Password</label>
-                </div>
+                    Show Password
+                </label>
             </div>
-            <button type="submit">Sign In</button>
-            <div id="errorMsg" class="error-banner">Invalid credentials. Please try again.</div>
-            <div style="margin-top: 20px; font-size: 14px; color: #6b7280;">
-                New user? <a href="signup.html" style="color: #4338ca; text-decoration: none; font-weight: 600;">Create an account here</a>
-            </div>
+            <button type="submit" class="button button-primary auth-submit">Sign In</button>
+            <div id="errorMsg" class="ui-alert alert-error auth-message" style="display: none;">Invalid credentials. Please try again.</div>
+            <p class="auth-switch">No account yet? Contact your SKILLSYNC Admin.</p>
         </form>
-    </div>
+    </main>
 
     <script>
         // Password Visibility Toggle Logic
@@ -73,9 +61,10 @@
                     body: JSON.stringify(payload)
                 });
 
-                if (!response.ok) throw new Error("Unauthorized");
-                
-                const data = await response.json();
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    throw new Error(typeof data.detail === 'string' ? data.detail : 'Could not sign in. Please try again.');
+                }
                 
                 localStorage.setItem('token', data.token);
                 localStorage.setItem('user_role', data.role);
@@ -91,6 +80,8 @@
                 }
                 
             } catch (error) {
+                // A TypeError here means the browser could not reach the server at all.
+                errorMsg.textContent = error instanceof TypeError ? 'Cannot reach the server. Is it running?' : error.message;
                 errorMsg.style.display = 'block';
             }
         });
