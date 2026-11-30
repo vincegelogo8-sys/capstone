@@ -75,7 +75,6 @@
             </fieldset>
             <fieldset id="adviserFields">
                 <label for="department">Department</label><input id="department" maxlength="150" required>
-                <label for="maxSlots">Maximum slots</label><input id="maxSlots" type="number" min="1" max="100" required>
             </fieldset>
             <label for="password" id="passwordLabel"></label><input id="password" type="password" minlength="8" maxlength="128" autocomplete="new-password">
             <label for="passwordRepeat">Repeat password</label><input id="passwordRepeat" type="password" maxlength="128" autocomplete="new-password">
@@ -92,7 +91,7 @@
 <script>
         const API = 'http://localhost:8000/api/admin';
         const token = localStorage.getItem('token');
-        if (!token) window.location.href = 'login.html';
+        if (!token) window.location.href = 'admin_login.html';
 
         const $ = id => document.getElementById(id);
         const dialog = $('dialog');
@@ -242,8 +241,8 @@
                 box.disabled = allMatching || !data.accounts.length;
                 th.appendChild(box);
             }
-            (isStudent ? ['Student', 'Student number', 'Course and section', 'Adviser', 'Status', '']
-                       : ['Adviser', 'Department', 'Slots used', 'Status', ''])
+            (isStudent ? ['Student', 'Student number', 'Course and section', 'Status', '']
+                       : ['Adviser', 'Department', 'Status', ''])
                 .forEach(text => cell(header, text, 'th'));
             $('head').replaceChildren(header);
             $('rows').replaceChildren();
@@ -264,11 +263,9 @@
                     const year = data.options.year_levels.find(y => y.value === account.year_level);
                     cell(row, account.course || '—', 'td',
                         account.course ? `${year ? year.label : ''}, Section ${account.section}` : '');
-                    cell(row, account.adviser_name || 'None yet', 'td', account.project_title || '');
                 } else {
                     cell(row, account.name, 'td', who);
                     cell(row, account.department || '—');
-                    cell(row, `${account.current_slots} / ${account.max_slots}`);
                 }
                 const badge = document.createElement('span');
                 badge.className = account.active ? 'badge' : 'badge red';
@@ -278,14 +275,13 @@
                 const actions = cell(row, '');
                 actions.className = 'actions';
                 actionButton(actions, 'Edit', '', () => openForm(account));
-                if (isStudent && account.assignment_id) actionButton(actions, 'Unlock adviser', 'button-secondary', () => unlock(account));
                 actionButton(actions, account.active ? 'Deactivate' : 'Activate', account.active ? 'red' : '',
                     () => changeOne(account));
                 $('rows').appendChild(row);
             });
             if (!data.accounts.length) {
                 const row = document.createElement('tr');
-                cell(row, 'No accounts found.').colSpan = isStudent ? 7 : 5;
+                cell(row, 'No accounts found.').colSpan = isStudent ? 6 : 4;
                 $('rows').appendChild(row);
             }
 
@@ -324,9 +320,6 @@
             let text = action === 'deactivate'
                 ? `Deactivate ${name}? They will be signed out and unable to sign in. Their records are kept and you can activate them again.`
                 : `Activate ${name}? They will be able to sign in again.`;
-            if (action === 'deactivate' && tab === 'teacher' && account.assigned_students)
-                text += `\n\nThis adviser has ${account.assigned_students} assigned student(s). They stay assigned. `
-                    + 'To let a student choose again, use Unlock adviser on the Students tab.';
             if (confirm(text)) sendStatus({ action, role: tab, ids: [account.id] });
         }
 
@@ -340,12 +333,6 @@
                 ? { action, role: 'student', all_matching: true, expected_count: count, ...shownFilters }
                 : { action, role: 'student', ids: [...selected] };
             if (confirm(text)) sendStatus(body);
-        }
-
-        async function unlock(account) {
-            if (!confirm(`Remove ${account.name || account.username}'s adviser choice so they can choose again?`)) return;
-            try { await api(`/accounts/student/${account.id}/assignment`, 'DELETE'); say('Adviser choice removed.'); load(); }
-            catch (error) { say(error.message, true); }
         }
 
         // ---------- Add and edit ----------
@@ -367,7 +354,6 @@
             $('yearLevel').value = account?.year_level || '';
             $('section').value = account?.section || '';
             $('department').value = account?.department || '';
-            $('maxSlots').value = account?.max_slots || 5;
             $('password').required = $('passwordRepeat').required = !account;
             $('passwordLabel').textContent = account
                 ? 'New password, at least 8 characters (leave blank to keep)'
@@ -391,8 +377,7 @@
                 course: isStudent ? $('course').value : '',
                 year_level: isStudent ? Number($('yearLevel').value) : null,
                 section: isStudent ? $('section').value : '',
-                department: isStudent ? '' : $('department').value,
-                max_slots: isStudent ? 5 : Number($('maxSlots').value)
+                department: isStudent ? '' : $('department').value
             };
             const creating = !editing;
             $('saveButton').disabled = true;

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Adviser Skills | SKILLSYNC</title>
+    <link rel="stylesheet" href="design.css">
+    <link rel="stylesheet" href="app.css">
+    <style>
+        .skill-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+        .skill-list li { padding: 4px 10px; border-radius: 999px; background: #e8eefc; color: #0b1f55; font-size: 12px; font-weight: 600; }
+        .skill-list li.none { background: none; color: #6b7280; font-weight: 400; padding-left: 0; }
+        .skill-list li.match { background: #0b1f55; color: #fff; }
+        .feature th { white-space: nowrap; }
+        .feature tbody tr.pick { cursor: pointer; }
+        .feature td.view-cue { text-align: right; white-space: nowrap; color: #1d3a8a; font-weight: 700; font-size: 13px; }
+        .feature tbody tr.pick:hover td.view-cue { text-decoration: underline; }
+        .click-hint { display: inline-block; margin: 14px 0 12px; padding: 8px 12px; border-radius: 10px; background: #fff8e1; border: 1px solid #fde68a; color: #92400e; font-size: 13px; font-weight: 600; }
+        .feature tbody tr.pick:hover, .feature tbody tr.pick:focus { background: #eef3ff; outline: none; }
+        #skillsDialog { width: min(520px, calc(100% - 32px)); border: 0; border-radius: 16px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+        #skillsDialog::backdrop { background: rgba(6, 18, 60, .55); }
+    </style>
+</head>
+<body class="workspace antialiased">
+<div class="app-shell">
+    <!-- shell.js fills in the menu -->
+    <aside id="workspace-sidebar" class="sidebar" tabindex="-1">
+        <div class="sidebar-brand-row">
+            <a href="#" class="sidebar-brand"><img src="assets/logo.png" alt=""> <span>SKILLSYNC</span></a>
+            <button type="button" class="sidebar-collapse-toggle" data-sidebar-collapse aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+            <button type="button" class="button button-secondary sidebar-close" data-sidebar-close>Close</button>
+        </div>
+        <p class="sidebar-caption"></p>
+        <nav class="sidebar-navigation" aria-label="Main navigation"></nav>
+        <p class="sidebar-footer">Research Adviser Recommendation System</p>
+    </aside>
+    <div class="sidebar-overlay" data-sidebar-overlay hidden></div>
+
+    <div class="app-main">
+        <header class="topbar topbar-hero" style="--hero-photo: url('assets/hero.jpg')">
+            <div class="topbar-heading">
+                <button type="button" class="button button-secondary menu-toggle" data-sidebar-toggle>&#9776; <span data-sidebar-toggle-label>Menu</span></button>
+                <div class="hero-welcome">
+                    <span class="user-avatar hero-avatar"><span class="user-avatar-initials"></span></span>
+                    <div class="hero-text">
+                        <p class="hero-kicker">Welcome back,</p>
+                        <p class="hero-name"></p>
+                        <p class="hero-tagline"></p>
+                    </div>
+                </div>
+            </div>
+            <details class="account-menu" data-dropdown>
+                <summary class="account-trigger"><span class="user-avatar account-avatar"><span class="user-avatar-initials"></span></span><span class="account-name"></span><span class="account-role"></span><span class="account-mobile-label">Account</span></summary>
+                <div class="account-panel">
+                    <div class="account-panel-header"><p class="font-semibold"></p><p class="mt-1 text-sm text-gray-500" id="panelRole"></p></div>
+                </div>
+            </details>
+        </header>
+
+        <main class="page-content has-hero feature-main">
+            <header class="workspace-page-header"><div class="page-title"><h1>Adviser Skills</h1></div></header>
+            <div class="feature">
+                <div class="card">
+                    <h2>Adviser Skills</h2>
+                    <p>The research areas each adviser has chosen. These are what the system uses to recommend advisers to students. Advisers update their own skills; this page is read only.</p>
+                    <p class="click-hint">&#128073; Click an adviser to see their skills.</p>
+                    <div id="results" aria-live="polite"><p class="status-msg">Loading advisers...</p></div>
+                </div>
+                <dialog id="skillsDialog" aria-labelledby="skillsTitle">
+                    <h3 id="skillsTitle" style="margin-top:0;"></h3>
+                    <p id="skillsDept" style="margin:0 0 12px; color:#4b5563;"></p>
+                    <ul id="skillsList" class="skill-list"></ul>
+                    <p style="text-align:right; margin:18px 0 0;"><button type="button" class="button button-primary" id="skillsClose">Close</button></p>
+                </dialog>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    const PAGE_ROLE = 'admin';
+</script>
+<script src="shell.js"></script>
+<script>
+    const API = 'http://localhost:8000/api/admin';
+    const byId = id => document.getElementById(id);
+    let advisers = [];
+
+    byId('panelRole').textContent = document.querySelector('.account-role').textContent = 'Admin';
+    document.querySelector('.hero-tagline').textContent = 'Manage the system and keep ISATU connected.';
+
+    // textContent keeps names typed by users from being run as HTML.
+    function make(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+    }
+
+    function openSkills(adviser) {
+        byId('skillsTitle').textContent = adviser.name;
+        byId('skillsDept').textContent = adviser.department || 'No department';
+        const items = adviser.skills.length
+            ? adviser.skills.map(skill => make('li', skill))
+            : [make('li', 'No skills selected yet', 'none')];
+        byId('skillsList').replaceChildren(...items);
+        byId('skillsDialog').showModal();
+    }
+
+    function render() {
+        if (!advisers.length) {
+            byId('results').replaceChildren(make('p', 'No advisers yet. Add one on the Accounts page.', 'status-msg'));
+            return;
+        }
+        const head = make('tr');
+        head.append(make('th', 'Adviser'), make('th', 'Department'), make('th', ''));
+        const thead = make('thead'); thead.append(head);
+        const tbody = make('tbody');
+        advisers.forEach(adviser => {
+            const row = make('tr', undefined, 'pick');
+            row.tabIndex = 0;
+            row.setAttribute('role', 'button');
+            row.setAttribute('aria-label', `View skills of ${adviser.name}`);
+            const name = make('td', adviser.name);
+            if (!adviser.active) name.append(' ', make('span', 'Deactivated', 'badge red'));
+            const cue = make('td', 'View skills \u203a', 'view-cue');
+            row.append(name, make('td', adviser.department || '\u2014'), cue);
+            row.addEventListener('click', () => openSkills(adviser));
+            row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSkills(adviser); } });
+            tbody.append(row);
+        });
+        const table = make('table'); table.append(thead, tbody);
+        const wrap = make('div', undefined, 'table-wrap'); wrap.append(table);
+        byId('results').replaceChildren(wrap);
+    }
+
+    byId('skillsClose').addEventListener('click', () => byId('skillsDialog').close());
+    byId('skillsDialog').addEventListener('click', e => { if (e.target === byId('skillsDialog')) byId('skillsDialog').close(); });
+
+    async function load() {
+        try {
+            const response = await fetch(`${API}/adviser-skills`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+            if (response.status === 401) return signOut();
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            advisers = data.advisers;
+            render();
+        } catch {
+            byId('results').replaceChildren(make('p', 'Cannot load advisers. Check that the backend is running.', 'status-msg'));
+        }
+    }
+    load();
+</script>
+<script src="dashboard.js"></script>
+</body>
+</html>

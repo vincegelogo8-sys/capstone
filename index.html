@@ -18,7 +18,7 @@
         </div>
         <p id="proposalMessage" role="status" style="margin-top:10px;"></p>
     </form>
-    <p class="adv-load">Only you, your assigned adviser and the admin can view this file. It is not used for adviser matching.</p>
+    <p class="adv-load">Only you, your assigned adviser (or an adviser you have a pending request with) and the admin can view this file. It is not used for adviser matching.</p>
 </div>
 
 <div class="container" id="mainPortalView">
@@ -57,6 +57,7 @@
 </div></div></main></div></div><dialog id="all-assignments-modal" class="list-modal"><div class="list-modal-header"><h2>All Assignments <span class="list-modal-count">(0)</span></h2><button type="button" class="button button-secondary" data-close-modal>Close</button></div><div class="list-modal-body"></div></dialog><script>const PAGE_ROLE = "student";</script>
 <script src="shell.js"></script>
 <script src="proposal-view.js"></script>
+<script src="adviser-request.js"></script>
 <script>
 // ── Concept proposal upload ──
 (() => {
@@ -68,6 +69,7 @@
         byId('proposalMessage').style.color = isError ? '#b91c1c' : '#047857';
     }
 
+    let proposalLocked = false;
     async function loadProposal() {
         try {
             const response = await fetch(`${PROPOSAL_API}/mine`, { headers: proposalAuth() });
@@ -80,6 +82,14 @@
                 : 'You have not uploaded a proposal yet.';
             byId('proposalUpload').textContent = data.file ? 'Replace PDF' : 'Upload';
             byId('proposalView').hidden = !data.file;
+            // Once an adviser has accepted the student, the file can no longer be changed.
+            proposalLocked = data.locked;
+            byId('proposalInput').disabled = byId('proposalUpload').disabled = data.locked;
+            byId('proposalForm').hidden = false;
+            if (data.locked) {
+                byId('proposalInput').required = false;
+                say('Your adviser has accepted you, so the proposal can no longer be changed.', false);
+            }
         } catch {
             byId('proposalInfo').textContent = 'Could not check your proposal. Make sure the server is running and the new database table was added.';
         }
@@ -89,6 +99,7 @@
 
     byId('proposalForm').addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (proposalLocked) return;
         const file = byId('proposalInput').files[0];
         if (!file) return;
         if (!file.name.toLowerCase().endsWith('.pdf')) return say('Please choose a PDF file.', true);
@@ -113,7 +124,7 @@
         } catch {
             say('The upload failed. Check that the server is running.', true);
         }
-        byId('proposalUpload').disabled = false;
+        byId('proposalUpload').disabled = proposalLocked;
     });
 
     loadProposal();
@@ -210,7 +221,7 @@
                         <button type="button" class="why-toggle" onclick="viewBreakdown(${Number(adviser.id)})">Why recommended? →</button>
                         ${adviser.is_full
                             ? '<button type="button" class="select-adv-btn" disabled>Full</button>'
-                            : `<button type="button" class="select-adv-btn" onclick="confirmAdviserSelection(${Number(adviser.id)})">Select adviser</button>`}
+                            : `<button type="button" class="select-adv-btn" onclick="confirmAdviserSelection(${Number(adviser.id)})">Request adviser</button>`}
                     </div>
                 `).join('');
         }
@@ -319,32 +330,9 @@
         async function confirmAdviserSelection(adviserId) {
             const adviser = shownAdvisers.find(a => a.id === adviserId);
             if (!adviser) return;
-            const adviserName = adviser.name;
             // Use the title that produced these results, even if the box was edited afterwards.
             const projectTitle = sessionStorage.getItem('lastProjectTitle') || document.getElementById('title').value;
-            const promptText = `Are you absolutely sure you want to select ${adviserName} as your locked research adviser?\n\nYou cannot change this choice yourself afterwards.`;
-            
-            const doubleCheck = confirm(promptText);
-            if (!doubleCheck) return;
-
-            try {
-                const response = await fetch('http://localhost:8000/api/assignments/lock', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
-                    body: JSON.stringify({ adviser_id: adviserId,
-                        project_title: projectTitle
-                    })
-                });
-
-                if (response.status === 401) { signOut(); return; }
-                const data = await response.json();
-                if (response.ok) {
-                    alert("Success! Your advisory selection has been locked into the registry.");
-                    checkExistingAssignment(); 
-                } else {
-                    alert("Error: " + data.detail);
-                }
-            } catch (err) { alert("Network transaction failure."); }
+            await sendAdviserRequest(adviser, projectTitle);
         }
 
         checkExistingAssignment();

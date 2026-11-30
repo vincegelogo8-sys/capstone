@@ -12,6 +12,7 @@
 </div>
 </div></div></main></div></div><dialog id="all-assignments-modal" class="list-modal"><div class="list-modal-header"><h2>All Assignments <span class="list-modal-count">(0)</span></h2><button type="button" class="button button-secondary" data-close-modal>Close</button></div><div class="list-modal-body"></div></dialog><script>const PAGE_ROLE = "student";</script>
 <script src="shell.js"></script>
+<script src="adviser-request.js"></script>
 <script>
 function goBack() {
     window.location.href = 'index.html';
@@ -59,7 +60,7 @@ function render() {
         <p class="adv-load" style="margin-top:16px;">Slots: <strong>${adviser.current_slots} of ${adviser.max_slots} filled</strong></p>
         ${adviser.is_full
             ? '<span class="badge red">Full</span><button type="button" class="select-adv-btn" disabled>Full</button>'
-            : '<button type="button" class="select-adv-btn" id="selectButton">Select adviser</button>'}
+            : '<button type="button" class="select-adv-btn" id="selectButton">Request adviser</button>'}
     `;
 
     const selectButton = document.getElementById('selectButton');
@@ -67,25 +68,8 @@ function render() {
 }
 
 async function confirmAdviserSelection(adviser) {
-    const username = localStorage.getItem('username');
     const projectTitle = sessionStorage.getItem('lastProjectTitle') || '';
-    if (!confirm(`Are you sure you want to select ${adviser.name} as your research adviser?\n\nYou cannot change this choice yourself afterwards.`)) return;
-
-    try {
-        const response = await fetch('http://localhost:8000/api/assignments/lock', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
-            body: JSON.stringify({ adviser_id: adviser.id, project_title: projectTitle })
-        });
-        if (response.status === 401) { signOut(); return; }
-        const data = await response.json();
-        if (response.ok) {
-            alert('Your adviser selection has been saved.');
-            window.location.href = 'index.html';
-        } else {
-            alert('Error: ' + data.detail);
-        }
-    } catch (err) { alert('Could not reach the server.'); }
+    if (await sendAdviserRequest(adviser, projectTitle)) window.location.href = 'requests.html';
 }
 
 render();

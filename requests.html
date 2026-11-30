@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Adviser Requests | SKILLSYNC</title>
+    <link rel="stylesheet" href="design.css">
+    <link rel="stylesheet" href="app.css">
+    <style>
+        .request-status { display: inline-block; white-space: nowrap; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+        .request-status.pending { background: #fffbeb; color: #92400e; }
+        .request-status.accepted { background: #ecfdf5; color: #065f46; }
+        .request-status.declined { background: #fef2f2; color: #991b1b; }
+        .request-status.cancelled { background: #f1f5f9; color: #475569; }
+        .request-note { margin-top: 4px; font-size: 13px; color: #4b5563; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .request-note strong { color: #111827; }
+        .feature td.actions { white-space: nowrap; }
+        .feature td.actions button + button { margin-left: 6px; }
+        .tab-count { margin-left: 4px; opacity: .75; }
+    </style>
+</head>
+<body class="workspace antialiased">
+<div class="app-shell">
+    <!-- shell.js fills in the menu -->
+    <aside id="workspace-sidebar" class="sidebar" tabindex="-1">
+        <div class="sidebar-brand-row">
+            <a href="#" class="sidebar-brand"><img src="assets/logo.png" alt=""> <span>SKILLSYNC</span></a>
+            <button type="button" class="sidebar-collapse-toggle" data-sidebar-collapse aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+            <button type="button" class="button button-secondary sidebar-close" data-sidebar-close>Close</button>
+        </div>
+        <p class="sidebar-caption"></p>
+        <nav class="sidebar-navigation" aria-label="Main navigation"></nav>
+        <p class="sidebar-footer">Research Adviser Recommendation System</p>
+    </aside>
+    <div class="sidebar-overlay" data-sidebar-overlay hidden></div>
+
+    <div class="app-main">
+        <header class="topbar topbar-hero" style="--hero-photo: url('assets/hero.jpg')">
+            <div class="topbar-heading">
+                <button type="button" class="button button-secondary menu-toggle" data-sidebar-toggle>&#9776; <span data-sidebar-toggle-label>Menu</span></button>
+                <div class="hero-welcome">
+                    <span class="user-avatar hero-avatar"><span class="user-avatar-initials"></span></span>
+                    <div class="hero-text">
+                        <p class="hero-kicker">Welcome back,</p>
+                        <p class="hero-name"></p>
+                        <p class="hero-tagline"></p>
+                    </div>
+                </div>
+            </div>
+            <details class="account-menu" data-dropdown>
+                <summary class="account-trigger"><span class="user-avatar account-avatar"><span class="user-avatar-initials"></span></span><span class="account-name"></span><span class="account-role"></span><span class="account-mobile-label">Account</span></summary>
+                <div class="account-panel">
+                    <div class="account-panel-header"><p class="font-semibold"></p><p class="mt-1 text-sm text-gray-500" id="panelRole"></p></div>
+                </div>
+            </details>
+        </header>
+
+        <main class="page-content has-hero feature-main">
+            <header class="workspace-page-header"><div class="page-title"><h1>Adviser Requests</h1></div></header>
+            <div class="feature">
+                <div class="card">
+                    <h2 id="cardHeading">Adviser Requests</h2>
+                    <p id="intro"></p>
+                    <p id="loadSummary" hidden></p>
+                    <div class="tabs" id="statusTabs" aria-label="Request status" style="margin-top:16px;">
+                        <button type="button" data-status="pending">Pending</button>
+                        <button type="button" data-status="accepted">Accepted</button>
+                        <button type="button" data-status="declined">Declined</button>
+                        <button type="button" data-status="cancelled">Cancelled</button>
+                        <button type="button" data-status="all">All</button>
+                    </div>
+                    <div class="toolbar">
+                        <input id="search" type="search" placeholder="Search by name or research title" aria-label="Search requests">
+                    </div>
+                    <p id="pageMessage" role="status" style="margin-bottom:10px;"></p>
+                    <div id="results" aria-live="polite"><p class="status-msg">Loading requests...</p></div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    // This one page serves all three roles.
+    const PAGE_ROLE = ['student', 'teacher', 'admin'].includes(localStorage.getItem('user_role'))
+        ? localStorage.getItem('user_role') : 'student';
+</script>
+<script src="shell.js"></script>
+<script src="proposal-view.js"></script>
+<script src="adviser-request.js"></script>
+<script>
+    const TEXT = {
+        student: {
+            role: 'Student', tagline: 'Dream. Learn. Achieve.', heading: 'My Adviser Requests',
+            intro: 'Requests you sent to advisers. To send one, go to Research Proposals, search with your title and keywords, and click Request adviser.',
+        },
+        teacher: {
+            role: 'Adviser', tagline: 'Teach. Guide. Inspire.', heading: 'Requests From Students',
+            intro: 'Students who asked you to be their research adviser. Accepting a request assigns the student to you and uses one of your slots.',
+        },
+        admin: {
+            role: 'Admin', tagline: 'Manage the system and keep ISATU connected.', heading: 'All Adviser Requests',
+            intro: 'Every request sent by students. Advisers accept or decline them; students can cancel their own pending request.',
+        },
+    }[PAGE_ROLE];
+
+    const byId = id => document.getElementById(id);
+    let requests = [];
+    let status = PAGE_ROLE === 'student' ? 'all' : 'pending';
+
+    byId('panelRole').textContent = document.querySelector('.account-role').textContent = TEXT.role;
+    document.querySelector('.hero-tagline').textContent = TEXT.tagline;
+    byId('cardHeading').textContent = TEXT.heading;
+    byId('intro').textContent = TEXT.intro;
+
+    // textContent keeps names and titles typed by users from being run as HTML.
+    function make(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+    }
+
+    const when = value => value
+        ? new Date(value).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+
+    function say(text, isError) {
+        byId('pageMessage').textContent = text;
+        byId('pageMessage').style.color = isError ? '#b91c1c' : '#047857';
+    }
+
+    function titleCell(r) {
+        const box = make('div');
+        box.append(make('div', r.project_title, 'font-semibold'));
+        return box;
+    }
+
+    function statusCell(r) {
+        const box = make('div');
+        box.append(make('span', r.status[0].toUpperCase() + r.status.slice(1), `request-status ${r.status}`));
+        if (r.responded_at) box.append(make('p', when(r.responded_at), 'request-note'));
+        return box;
+    }
+
+    function button(label, className, onClick) {
+        const b = make('button', label, `button ${className}`);
+        b.type = 'button';
+        b.addEventListener('click', onClick);
+        return b;
+    }
+
+    function actionsCell(r) {
+        const box = make('div');
+        if (PAGE_ROLE === 'teacher' && r.has_proposal) box.append(button('View PDF', 'button-secondary', () => viewProposal(r.student_id)));
+        if (r.status !== 'pending') return box;
+        if (PAGE_ROLE === 'student') box.append(button('Cancel request', 'button-secondary', () => cancelRequest(r)));
+        if (PAGE_ROLE === 'teacher') {
+            box.append(button('Accept', 'button-primary', () => answer(r, 'accept')),
+                       button('Decline', 'button-secondary', () => answer(r, 'decline')));
+        }
+        return box;
+    }
+
+    function columns() {
+        const list = [];
+        if (PAGE_ROLE !== 'student') list.push(['Student', r => r.student_name === r.student_username
+            ? r.student_username : `${r.student_name} (${r.student_username})`]);
+        if (PAGE_ROLE !== 'teacher') list.push(['Adviser', r => r.adviser_name]);
+        list.push(['Research title', titleCell], ['Sent', r => when(r.created_at)], ['Status', statusCell]);
+        if (PAGE_ROLE !== 'admin') list.push(['', actionsCell]);
+        return list;
+    }
+
+    function render() {
+        const query = byId('search').value.trim().toLowerCase();
+        document.querySelectorAll('[data-status]').forEach(tab => {
+            const value = tab.dataset.status;
+            const count = value === 'all' ? requests.length : requests.filter(r => r.status === value).length;
+            tab.replaceChildren(tab.dataset.label, make('span', `(${count})`, 'tab-count'));
+            tab.classList.toggle('active', value === status);
+            tab.setAttribute('aria-pressed', String(value === status));
+        });
+
+        const shown = requests.filter(r => (status === 'all' || r.status === status)
+            && `${r.project_title} ${r.student_name} ${r.student_username} ${r.adviser_name}`.toLowerCase().includes(query));
+        if (!shown.length) {
+            let text = query ? 'No matching requests.' : status === 'all' ? 'No requests yet.' : `No ${status} requests.`;
+            if (PAGE_ROLE === 'student' && !requests.length) text = 'You have not sent a request yet. Go to Research Proposals to find an adviser.';
+            byId('results').replaceChildren(make('p', text, 'status-msg'));
+            return;
+        }
+
+        const cols = columns();
+        const table = make('table');
+        const head = make('tr');
+        head.append(...cols.map(([label]) => make('th', label)));
+        const thead = make('thead');
+        thead.append(head);
+        const tbody = make('tbody');
+        shown.forEach(r => {
+            const row = make('tr');
+            row.append(...cols.map(([label, value]) => {
+                const cell = make('td', undefined, label === '' ? 'actions' : undefined);
+                cell.append(value(r) ?? ''); // append() adds text as text, never as HTML
+                return cell;
+            }));
+            tbody.append(row);
+        });
+        table.append(thead, tbody);
+        const wrap = make('div', undefined, 'table-wrap');
+        wrap.append(table);
+        byId('results').replaceChildren(wrap);
+    }
+
+    async function post(path, body) {
+        const response = await fetch(`${REQUESTS_API}/${path}`, {
+            method: 'POST', headers: requestAuth(true), body: JSON.stringify(body || {})
+        });
+        if (response.status === 401) { signOut(); return false; }
+        if (!response.ok) { say(await requestError(response), true); return false; }
+        return true;
+    }
+
+    async function cancelRequest(r) {
+        if (!confirm(`Cancel your request to ${r.adviser_name}?`)) return;
+        try {
+            if (await post(`${r.id}/cancel`)) { say('Your request was cancelled. You can now send a new one.'); load(); }
+        } catch { say('Could not reach the server.', true); }
+    }
+
+    async function answer(r, action) {
+        const accepting = action === 'accept';
+        const confirmed = await askToConfirm({
+            title: `${accepting ? 'Accept' : 'Decline'} ${r.student_name}'s request?`,
+            text: accepting
+                ? `${r.student_name} will be assigned to you for "${r.project_title}" and one of your slots will be used.`
+                : `${r.student_name} will be told you declined and can send a request to another adviser.`,
+            okText: accepting ? 'Accept' : 'Decline',
+            danger: !accepting,
+        });
+        if (!confirmed) return;
+        try {
+            if (await post(`${r.id}/${action}`)) {
+                say(accepting ? `${r.student_name} is now assigned to you.` : 'The request was declined.');
+                load();
+            }
+        } catch { say('Could not reach the server.', true); }
+    }
+
+    document.querySelectorAll('[data-status]').forEach(tab => {
+        tab.dataset.label = tab.textContent;
+        tab.addEventListener('click', () => { status = tab.dataset.status; render(); });
+    });
+    byId('search').addEventListener('input', render);
+
+    async function load() {
+        try {
+            const headers = requestAuth();
+            const [dashboard, list] = await Promise.all([
+                fetch('http://localhost:8000/api/dashboard', { headers }),
+                fetch(REQUESTS_API, { headers }),
+            ]);
+            if (dashboard.status === 401 || list.status === 401) return signOut();
+            if (!list.ok) throw new Error();
+            requests = await list.json();
+            if (dashboard.ok) {
+                const data = await dashboard.json();
+                showName(data.name);
+                if (data.load) {
+                    const { current_slots: used, max_slots: max } = data.load;
+                    byId('loadSummary').textContent = `Your slots: ${used} of ${max} filled${used >= max ? ' (FULL: you cannot accept more)' : ''}`;
+                    byId('loadSummary').hidden = false;
+                }
+            }
+            render();
+        } catch {
+            byId('results').replaceChildren(make('p',
+                'Cannot load requests. Check that the backend is running and that add_adviser_requests.sql was imported.', 'status-msg'));
+        }
+    }
+    load();
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | SKILLSYNC</title>
+    <link rel="stylesheet" href="design.css">
+</head>
+<body class="guest-page" style="--guest-photo: url('assets/hero.jpg')">
+
+    <main class="login-card">
+        <a href="admin_landing.html" class="guest-brand"><img src="assets/logo.png" alt=""> <span>SKILLSYNC</span></a>
+        <p class="guest-caption">Research Adviser Recommendation System</p>
+        <h1 class="login-title">Administrator Login</h1>
+        <p class="text-sm text-gray-600">For SKILLSYNC administrators only.</p>
+
+        <form id="loginForm">
+            <div class="auth-field">
+                <label for="username">Username or email</label>
+                <input type="text" id="username" placeholder="Enter your username or email" maxlength="255" autocomplete="username" required>
+            </div>
+            <div class="auth-field">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+                <label class="auth-check">
+                    <input type="checkbox" id="showPasswordCheckbox" onclick="togglePasswordVisibility()">
+                    Show Password
+                </label>
+            </div>
+            <button type="submit" class="button button-primary auth-submit">Sign In</button>
+            <div id="errorMsg" class="ui-alert alert-error auth-message" style="display: none;">Invalid credentials. Please try again.</div>
+            <p class="auth-switch">Student or adviser? <a href="login.html">Use the regular login</a>.</p>
+        </form>
+    </main>
+
+    <script>
+        // Password Visibility Toggle Logic
+        function togglePasswordVisibility() {
+            const passwordField = document.getElementById('password');
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+            } else {
+                passwordField.type = 'password';
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorMsg = document.getElementById('errorMsg');
+            errorMsg.style.display = 'none';
+
+            const payload = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                portal: 'admin'
+            };
+
+            try {
+                const response = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    throw new Error(typeof data.detail === 'string' ? data.detail : 'Could not sign in. Please try again.');
+                }
+                
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user_role', data.role);
+                localStorage.setItem('username', data.username);
+                localStorage.setItem('associated_id', data.associated_id);
+
+                window.location.href = 'admin_dashboard.html';
+
+            } catch (error) {
+                // A TypeError here means the browser could not reach the server at all.
+                errorMsg.textContent = error instanceof TypeError ? 'Cannot reach the server. Is it running?' : error.message;
+                errorMsg.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -5,10 +5,14 @@ import pymysql
 import json
 import logging
 from typing import List
-from admin_routes import build_admin_router, create_session, current_user_dependency, end_session, token_from
+from admin_routes import build_admin_router, create_session, current_user_dependency, end_session, session_user_id, token_from
 from dashboard_routes import build_dashboard_router
 from matching import SKILL_ORDER, read_skills, recommend
 from proposals import build_proposal_router
+from profile_routes import build_profile_router
+from settings_routes import build_settings_router
+from requests_routes import build_requests_router
+from history_routes import build_history_router, record_login
 from security import DUMMY_HASH, LoginLimiter, is_hashed, verify_password
 
 app = FastAPI(title="IT/IS Domain-Specific Skills Recommendation Engine")
@@ -26,6 +30,10 @@ def get_db_connection():
 app.include_router(build_admin_router(get_db_connection))
 app.include_router(build_dashboard_router(get_db_connection))
 app.include_router(build_proposal_router(get_db_connection))
+app.include_router(build_profile_router(get_db_connection))
+app.include_router(build_settings_router(get_db_connection))
+app.include_router(build_requests_router(get_db_connection))
+app.include_router(build_history_router(get_db_connection))
 current_user = current_user_dependency(get_db_connection)
 login_limiter = LoginLimiter()
 log = logging.getLogger("skillsync")
@@ -44,6 +52,7 @@ def require_student(user: dict = Depends(current_user)):
 class LoginRequest(BaseModel):
     username: str
     password: str
+    portal: str = "standard"   # "admin" on admin_login.html; students and advisers use the standard login
 
 class ResearchSubmission(BaseModel):
     title: str
@@ -63,7 +72,7 @@ def login(credentials: LoginRequest, request: Request):
         typed = credentials.username.strip()  # "username" holds a username OR an email
         if len(typed) <= 255:
             with get_db_connection() as connection, connection.cursor() as cursor:
-                columns = "SELECT id, username, password, role, associated_id, deactivated_at FROM users"
+                columns = "SELECT id, username, email, password, role, associated_id, deactivated_at FROM users"
                 if "@" in typed:
                     cursor.execute(columns + " WHERE email = %s", (typed.lower(),))
                     user = cursor.fetchone()
@@ -76,6 +85,7 @@ def login(credentials: LoginRequest, request: Request):
         key = (account, request.client.host if request.client else "")
         wait = login_limiter.start_attempt(key)
         if wait:
+            record_login(get_db_connection, "failed", user, typed, request, "Too many failed attempts")
             raise HTTPException(status_code=429, detail=f"Too many failed attempts. Try again in {wait} seconds.")
 
         stored = user["password"] if user else DUMMY_HASH
@@ -84,13 +94,23 @@ def login(credentials: LoginRequest, request: Request):
             stored = DUMMY_HASH
         correct = len(credentials.password) <= 1024 and verify_password(credentials.password, stored)
         if not (user and correct):
+            record_login(get_db_connection, "failed", user, typed, request, "Invalid username, email or password.")
+            raise wrong
+        # Administrators sign in only on the admin page, everyone else only on the standard page.
+        # The answer is the same as a wrong password, so nobody can tell which accounts are admins.
+        if (credentials.portal == "admin") != (user["role"] == "admin"):
+            record_login(get_db_connection, "failed", user, typed, request,
+                         "Not an administrator account." if credentials.portal == "admin"
+                         else "Administrator account used the standard login.")
             raise wrong
 
         login_limiter.clear(key)
         # Said only after the right password, so strangers cannot find out which accounts exist.
         if user["deactivated_at"] is not None:
+            record_login(get_db_connection, "failed", user, typed, request, "Account is deactivated.")
             raise HTTPException(status_code=403,
                                 detail="This account has been deactivated. Please contact the administrator.")
+        record_login(get_db_connection, "login", user, typed, request)
         return {
             "token": create_session(user["id"], user["password"]),
             "status": "success",
@@ -102,9 +122,17 @@ def login(credentials: LoginRequest, request: Request):
     except Exception: raise server_error()
 
 @app.post("/api/logout")
-def logout(authorization: str = Header(default="")):
+def logout(request: Request, authorization: str = Header(default="")):
     # Cancels this login on the server, so the token cannot be used again.
-    end_session(token_from(authorization))
+    token = token_from(authorization)
+    user_id = session_user_id(token)
+    if user_id:
+        with get_db_connection() as connection, connection.cursor() as cursor:
+            cursor.execute("SELECT id, email, role FROM users WHERE id = %s", (user_id,))
+            who = cursor.fetchone()
+        if who:
+            record_login(get_db_connection, "logout", who, "", request)
+    end_session(token)
     return {"status": "success"}
 
 # ─── ADVISER SKILL CHECKBOXES ──────────────────────────────────────
@@ -157,56 +185,13 @@ def match_research_adviser(submission: ResearchSubmission, user: dict = Depends(
         return recommend(advisers, submission.title, submission.keywords)
     except Exception: raise server_error()
 
-# ─── NEW SCHEMA FOR LOCK SELECTION ──────────────────────────────────
-class SelectionLockRequest(BaseModel):
-    adviser_id: int
-    project_title: str
-
-# ─── ENDPOINT 1: LOCK ADVISER SELECTION TRANSACTION ─────────────────
+# ─── OLD INSTANT LOCK (REPLACED BY ADVISER REQUESTS) ───────────────
+# Students now send a request (requests_routes.py) and the adviser accepts it.
+# This stays only so an old open page gets a clear message instead of "Not Found".
 @app.post("/api/assignments/lock")
-async def lock_adviser_selection(data: SelectionLockRequest, user: dict = Depends(current_user)):
-    # The student is taken from the login, so nobody can choose an adviser for someone else.
-    if user["role"] != "student":
-        raise HTTPException(status_code=403, detail="Only students can select an adviser.")
-    try:
-        connection = get_db_connection()
-        with connection:
-            with connection.cursor() as cursor:
-                # 1. Double check if the student has already picked an adviser
-                cursor.execute("SELECT id FROM assignments WHERE student_username = %s", (user["username"],))
-                if cursor.fetchone():
-                    raise HTTPException(status_code=400, detail="Your group has already locked an adviser selection.")
-
-                # 2. Verify adviser has open capacity slots remaining
-                cursor.execute("SELECT current_slots, max_slots FROM advisers WHERE id = %s FOR UPDATE",
-                               (data.adviser_id,))
-                adviser = cursor.fetchone()
-                if not adviser:
-                    raise HTTPException(status_code=404, detail="Adviser registry records not found.")
-                cursor.execute("""SELECT id FROM users WHERE role = 'teacher' AND associated_id = %s
-                    AND deactivated_at IS NOT NULL FOR UPDATE""", (data.adviser_id,))
-                if cursor.fetchone():
-                    raise HTTPException(status_code=400,
-                        detail="This adviser is currently inactive. Please choose another adviser.")
-                
-                if adviser['current_slots'] >= adviser['max_slots']:
-                    raise HTTPException(status_code=400, detail="This adviser has reached maximum load capacity.")
-
-                # 3. Save assignment log transaction record
-                cursor.execute(
-                    "INSERT INTO assignments (student_username, adviser_id, project_title) VALUES (%s, %s, %s)",
-                    (user["username"], data.adviser_id, data.project_title)
-                )
-
-                # 4. Increment adviser's active load current_slots counter inside database table
-                cursor.execute(
-                    "UPDATE advisers SET current_slots = current_slots + 1 WHERE id = %s",
-                    (data.adviser_id,)
-                )
-                connection.commit()
-                return {"status": "success", "message": "Adviser selection successfully locked!"}
-    except HTTPException: raise
-    except Exception: raise server_error()
+def lock_adviser_selection():
+    raise HTTPException(status_code=410,
+        detail="Choosing an adviser now works by request. Refresh the page and use Request adviser.")
 
 # ─── ENDPOINT 2: CHECK SELECTION STATUS FOR ACTIVE STUDENT ──────────
 @app.get("/api/assignments/check/{username}")

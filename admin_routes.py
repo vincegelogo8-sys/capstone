@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 
 from account_options import ACCOUNTS_PER_PAGE, COURSES, EMAIL_ENDING, SECTIONS, YEAR_LEVELS
+from matching import SKILL_ORDER, read_skills
 from security import hash_password, password_problem
 
 SESSION_SECONDS = 8 * 60 * 60
@@ -36,6 +37,12 @@ def token_from(authorization: str) -> str:
     return authorization.removeprefix("Bearer ").strip()
 
 
+def session_user_id(token: str):
+    """Who this login token belongs to, or None when it is unknown or expired."""
+    session = _sessions.get(token)
+    return session[0] if session and session[1] >= time.time() else None
+
+
 def end_session(token: str):
     _sessions.pop(token, None)
 
@@ -59,7 +66,14 @@ class AccountData(BaseModel):
     section: str = ""
     # advisers only
     department: str = ""
-    max_slots: int = 5
+
+
+DEFAULT_MAX_SLOTS = 5      # every new adviser starts here; change it on the Advisory Limits page
+MAX_SLOTS_LIMIT = 100
+
+
+class LimitData(BaseModel):
+    max_slots: int
 
 
 class StatusData(BaseModel):
@@ -189,8 +203,6 @@ def build_admin_router(get_db_connection):
         else:
             if not data.department or len(data.department) > 150:
                 fail("Department must be 1 to 150 characters.")
-            if not 1 <= data.max_slots <= 100:
-                fail("Maximum slots must be from 1 to 100.")
 
     def check_unique(cursor, data, role, own_id=0, old_username=None):
         # A new username may not contain "@", so it can never be mistaken for an email at login.
@@ -249,17 +261,9 @@ def build_admin_router(get_db_connection):
             limit = [ACCOUNTS_PER_PAGE, (page - 1) * ACCOUNTS_PER_PAGE]
             if role == "student":
                 columns = """u.id, u.username, u.email, u.full_name AS name, u.deactivated_at,
-                    p.student_number, p.course, p.year_level, p.section,
-                    (SELECT x.id FROM assignments x WHERE x.student_username = u.username LIMIT 1)
-                        AS assignment_id,
-                    (SELECT x.project_title FROM assignments x WHERE x.student_username = u.username LIMIT 1)
-                        AS project_title,
-                    (SELECT v.name FROM assignments x JOIN advisers v ON v.id = x.adviser_id
-                        WHERE x.student_username = u.username LIMIT 1) AS adviser_name"""
+                    p.student_number, p.course, p.year_level, p.section"""
             else:
-                columns = """u.id, u.username, u.email, adv.name, u.deactivated_at, adv.department,
-                    adv.current_slots, adv.max_slots,
-                    (SELECT COUNT(*) FROM assignments x WHERE x.adviser_id = adv.id) AS assigned_students"""
+                columns = """u.id, u.username, u.email, adv.name, u.deactivated_at, adv.department"""
             cursor.execute(f"SELECT {columns} {source}{where} ORDER BY u.id DESC LIMIT %s OFFSET %s",
                            values + limit)
             accounts = cursor.fetchall()
@@ -288,7 +292,7 @@ def build_admin_router(get_db_connection):
             adviser_id = None
             if role == "teacher":
                 cursor.execute("""INSERT INTO advisers (name, expertise, department, current_slots, max_slots)
-                    VALUES (%s, '', %s, 0, %s)""", (data.name, data.department, data.max_slots))
+                    VALUES (%s, '', %s, 0, %s)""", (data.name, data.department, DEFAULT_MAX_SLOTS))
                 adviser_id = cursor.lastrowid
             cursor.execute("""INSERT INTO users (username, password, role, associated_id, full_name, email)
                 VALUES (%s, %s, %s, %s, %s, %s)""",
@@ -306,12 +310,8 @@ def build_admin_router(get_db_connection):
             user = find_user(cursor, role, user_id)
             check_unique(cursor, data, role, user_id, user["username"])
             if role == "teacher":
-                cursor.execute("SELECT current_slots FROM advisers WHERE id = %s FOR UPDATE", (user["associated_id"],))
-                adviser = cursor.fetchone()
-                if adviser and data.max_slots < adviser["current_slots"]:
-                    fail(f"This adviser already has {adviser['current_slots']} assigned. Maximum slots can't be lower.")
-                cursor.execute("UPDATE advisers SET name = %s, department = %s, max_slots = %s WHERE id = %s",
-                               (data.name, data.department, data.max_slots, user["associated_id"]))
+                cursor.execute("UPDATE advisers SET name = %s, department = %s WHERE id = %s",
+                               (data.name, data.department, user["associated_id"]))
             else:
                 # Assignments are linked by username, so rename them too.
                 cursor.execute("UPDATE assignments SET student_username = %s WHERE student_username = %s",
@@ -371,6 +371,49 @@ def build_admin_router(get_db_connection):
             connection.commit()
         end_user_sessions(deactivated)
         return {"status": "success", "changed": changed, "skipped": len(ids) - changed}
+
+    # ---------- Advisory limits (kept apart from the accounts) ----------
+    @router.get("/limits")
+    def list_limits():
+        with get_db_connection() as connection, connection.cursor() as cursor:
+            cursor.execute("""SELECT adv.id, adv.name, adv.department, adv.current_slots, adv.max_slots,
+                    u.deactivated_at IS NULL AS active
+                FROM users u JOIN advisers adv ON adv.id = u.associated_id
+                WHERE u.role = 'teacher' ORDER BY adv.name""")
+            advisers = cursor.fetchall()
+        for adviser in advisers:
+            adviser["active"] = bool(adviser["active"])
+        return {"advisers": advisers, "min": 1, "max": MAX_SLOTS_LIMIT}
+
+    # ---------- Adviser skills (read only for the admin) ----------
+    @router.get("/adviser-skills")
+    def adviser_skills():
+        with get_db_connection() as connection, connection.cursor() as cursor:
+            cursor.execute("""SELECT adv.id, adv.name, adv.department, adv.calculated_skills_json,
+                    u.deactivated_at IS NULL AS active
+                FROM users u JOIN advisers adv ON adv.id = u.associated_id
+                WHERE u.role = 'teacher' ORDER BY adv.name""")
+            advisers = cursor.fetchall()
+        for adviser in advisers:
+            adviser["skills"] = read_skills(adviser.pop("calculated_skills_json"))
+            adviser["active"] = bool(adviser["active"])
+        return {"advisers": advisers, "all_skills": SKILL_ORDER}
+
+    @router.put("/limits/{adviser_id}")
+    def save_limit(adviser_id: int, data: LimitData):
+        if not 1 <= data.max_slots <= MAX_SLOTS_LIMIT:
+            fail(f"Maximum slots must be from 1 to {MAX_SLOTS_LIMIT}.")
+        with get_db_connection() as connection, connection.cursor() as cursor:
+            cursor.execute("SELECT current_slots FROM advisers WHERE id = %s FOR UPDATE", (adviser_id,))
+            adviser = cursor.fetchone()
+            if not adviser:
+                raise HTTPException(status_code=404, detail="Adviser not found.")
+            if data.max_slots < adviser["current_slots"]:
+                fail(f"This adviser already has {adviser['current_slots']} assigned student(s). "
+                     "The limit can't be lower than that.")
+            cursor.execute("UPDATE advisers SET max_slots = %s WHERE id = %s", (data.max_slots, adviser_id))
+            connection.commit()
+        return {"status": "success", "max_slots": data.max_slots}
 
     @router.delete("/accounts/student/{user_id}/assignment")
     def unlock_student(user_id: int):

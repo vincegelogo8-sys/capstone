@@ -1,11 +1,14 @@
 // Shared by every signed-in page: navigation, sign-in check, name display, menu, pop-ups, logout.
 
 // ---------- 1. Sign-in check ----------
+const isAdminSession = () => localStorage.getItem('user_role') === 'admin';
+
 function logout() {
-    confirmLogout(() => signOut('landing.html'));
+    // Administrators have their own landing page and login page.
+    confirmLogout(() => signOut(isAdminSession() ? 'admin_landing.html' : 'landing.html'));
 }
 let signingOut = false;
-async function signOut(nextPage = 'login.html') {
+async function signOut(nextPage = isAdminSession() ? 'admin_login.html' : 'login.html') {
     if (signingOut) return; // a second call must not change where the first one is going
     signingOut = true;
     const token = localStorage.getItem('token');
@@ -63,40 +66,41 @@ const NAVIGATION = {
         label: 'Student', home: 'student_dashboard.html',
         primary: [
             { label: 'Research Proposals', icon: 'document', href: 'index.html', also: ['adviser-breakdown.html'] },
-            { label: 'Adviser Requests', icon: 'inbox' },
+            { label: 'Adviser Requests', icon: 'inbox', href: 'requests.html' },
             { label: 'Adviser Assignments', icon: 'clipboard-check', href: 'assignments.html' },
         ],
         groupTitle: 'Profile',
-        secondary: [{ label: 'Student Profile', icon: 'user' }],
-        account: [{ label: 'Profile' }, { label: 'Settings' }],
+        secondary: [{ label: 'Student Profile', icon: 'user', href: 'profile.html' }],
+        account: [{ label: 'Profile', href: 'profile.html' }, { label: 'Settings', href: 'account_settings.html' }],
     },
     teacher: {
         label: 'Adviser', home: 'teacher_dashboard.html',
         primary: [
-            { label: 'Adviser Requests', icon: 'inbox' },
+            { label: 'Adviser Requests', icon: 'inbox', href: 'requests.html' },
             { label: 'Assigned Students', icon: 'graduation-cap', href: 'assignments.html' },
         ],
         groupTitle: 'Profile & Skills',
         secondary: [
-            { label: 'Adviser Profile', icon: 'user' },
+            { label: 'Adviser Profile', icon: 'user', href: 'profile.html' },
             { label: 'Adviser Skills', icon: 'sparkles', href: 'adviser_skills.html' },
         ],
-        account: [{ label: 'Profile' }, { label: 'Settings' }],
+        account: [{ label: 'Profile', href: 'profile.html' }, { label: 'Settings', href: 'account_settings.html' }],
     },
     admin: {
         label: 'Admin', home: 'admin_dashboard.html',
         primary: [
             { label: 'Research Proposals', icon: 'document', href: 'proposals.html' },
-            { label: 'Adviser Requests', icon: 'inbox' },
+            { label: 'Adviser Requests', icon: 'inbox', href: 'requests.html' },
             { label: 'Adviser Assignments', icon: 'clipboard-check', href: 'assignments.html' },
-            { label: 'History', icon: 'clock' },
+            { label: 'History', icon: 'clock', href: 'history.html' },
         ],
         groupTitle: 'Management',
         secondary: [
             { label: 'Accounts', icon: 'users', href: 'accounts.html' },
-            { label: 'Advisory Limits', icon: 'sliders', href: 'accounts.html#teacher' },
+            { label: 'Adviser Skills', icon: 'sparkles', href: 'admin_adviser_skills.html' },
+            { label: 'Advisory Limits', icon: 'sliders', href: 'advisory_limits.html' },
         ],
-        account: [{ label: 'Settings' }],
+        account: [{ label: 'Settings', href: 'account_settings.html' }],
     },
 };
 
@@ -159,7 +163,7 @@ function buildNavigation(role) {
         `<div class="nav-group">${[dashboard, ...menu.primary].map(navItem).join('')}</div>`
         + (secondary ? `<div class="nav-group"><p class="nav-group-label">${menu.groupTitle}</p>${secondary}</div>` : '')
         + '<div class="nav-group nav-account">'
-        + navItem({ label: 'Account Settings', icon: 'cog' })
+        + navItem({ label: 'Account Settings', icon: 'cog', href: 'account_settings.html' })
         + `<button type="button" class="nav-item nav-logout" data-logout>${iconSvg('logout')}`
         + '<span class="nav-label">Logout</span></button></div>';
 
@@ -204,6 +208,31 @@ function showName(name) {
     document.querySelector('.account-panel-header p').textContent = name;
 }
 showName(localStorage.getItem('username') || 'User');
+
+// Shows the profile photo inside every avatar. Without a photo the initials stay.
+// Pages call refreshAvatar() after the photo changes.
+let avatarUrl = null;
+async function refreshAvatar() {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    try {
+        const response = await fetch('http://localhost:8000/api/account/photo', {
+            headers: { Authorization: `Bearer ${token}` }, cache: 'no-cache'
+        });
+        document.querySelectorAll('.user-avatar-photo').forEach(img => img.remove());
+        if (avatarUrl) { URL.revokeObjectURL(avatarUrl); avatarUrl = null; }
+        if (response.status !== 200) return; // 204 = no photo yet
+        avatarUrl = URL.createObjectURL(await response.blob());
+        document.querySelectorAll('.user-avatar').forEach(avatar => {
+            const img = document.createElement('img');
+            img.className = 'user-avatar-photo';
+            img.alt = '';
+            img.src = avatarUrl;
+            avatar.prepend(img);
+        });
+    } catch { /* the initials stay: the page works without the photo */ }
+}
+refreshAvatar();
 
 document.querySelectorAll('[data-logout]').forEach(b => b.addEventListener('click', logout));
 // Links without a feature behind them stay on the page.

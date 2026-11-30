@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Advisory Limits | SKILLSYNC</title>
+    <link rel="stylesheet" href="design.css">
+    <link rel="stylesheet" href="app.css">
+    <style>
+        .limit-input { width: 90px !important; text-align: center; }
+        .feature td.actions { white-space: nowrap; }
+        .limit-used { color: #4b5563; font-size: 13px; }
+    </style>
+</head>
+<body class="workspace antialiased">
+<div class="app-shell">
+    <!-- shell.js fills in the menu -->
+    <aside id="workspace-sidebar" class="sidebar" tabindex="-1">
+        <div class="sidebar-brand-row">
+            <a href="#" class="sidebar-brand"><img src="assets/logo.png" alt=""> <span>SKILLSYNC</span></a>
+            <button type="button" class="sidebar-collapse-toggle" data-sidebar-collapse aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+            <button type="button" class="button button-secondary sidebar-close" data-sidebar-close>Close</button>
+        </div>
+        <p class="sidebar-caption"></p>
+        <nav class="sidebar-navigation" aria-label="Main navigation"></nav>
+        <p class="sidebar-footer">Research Adviser Recommendation System</p>
+    </aside>
+    <div class="sidebar-overlay" data-sidebar-overlay hidden></div>
+
+    <div class="app-main">
+        <header class="topbar topbar-hero" style="--hero-photo: url('assets/hero.jpg')">
+            <div class="topbar-heading">
+                <button type="button" class="button button-secondary menu-toggle" data-sidebar-toggle>&#9776; <span data-sidebar-toggle-label>Menu</span></button>
+                <div class="hero-welcome">
+                    <span class="user-avatar hero-avatar"><span class="user-avatar-initials"></span></span>
+                    <div class="hero-text">
+                        <p class="hero-kicker">Welcome back,</p>
+                        <p class="hero-name"></p>
+                        <p class="hero-tagline"></p>
+                    </div>
+                </div>
+            </div>
+            <details class="account-menu" data-dropdown>
+                <summary class="account-trigger"><span class="user-avatar account-avatar"><span class="user-avatar-initials"></span></span><span class="account-name"></span><span class="account-role"></span><span class="account-mobile-label">Account</span></summary>
+                <div class="account-panel">
+                    <div class="account-panel-header"><p class="font-semibold"></p><p class="mt-1 text-sm text-gray-500" id="panelRole"></p></div>
+                </div>
+            </details>
+        </header>
+
+        <main class="page-content has-hero feature-main">
+            <header class="workspace-page-header"><div class="page-title"><h1>Advisory Limits</h1></div></header>
+            <div class="feature">
+                <div class="card">
+                    <h2>Advisory Limits</h2>
+                    <p>The most students each adviser can take. New advisers start at <span id="defaultLimit">5</span>. A limit can't be set lower than the number of students an adviser already has.</p>
+                    <div class="toolbar" style="margin-top:16px;">
+                        <input id="search" type="search" placeholder="Search adviser or department" aria-label="Search advisers">
+                    </div>
+                    <p id="pageMessage" role="status" style="margin-bottom:10px;"></p>
+                    <div id="results" aria-live="polite"><p class="status-msg">Loading advisers...</p></div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    const PAGE_ROLE = 'admin';
+</script>
+<script src="shell.js"></script>
+<script>
+    const API = 'http://localhost:8000/api/admin';
+    const byId = id => document.getElementById(id);
+    let advisers = [];
+    let range = { min: 1, max: 100 };
+
+    byId('panelRole').textContent = document.querySelector('.account-role').textContent = 'Admin';
+    document.querySelector('.hero-tagline').textContent = 'Manage the system and keep ISATU connected.';
+
+    // textContent keeps names typed by users from being run as HTML.
+    function make(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+    }
+
+    function say(text, isError) {
+        byId('pageMessage').textContent = text;
+        byId('pageMessage').style.color = isError ? '#b91c1c' : '#047857';
+    }
+
+    const auth = json => ({ Authorization: `Bearer ${localStorage.getItem('token')}`, ...(json ? { 'Content-Type': 'application/json' } : {}) });
+
+    async function save(adviser, input, button) {
+        const value = Number(input.value);
+        if (!Number.isInteger(value) || value < range.min || value > range.max) {
+            return say(`Enter a whole number from ${range.min} to ${range.max}.`, true);
+        }
+        button.disabled = true;
+        try {
+            const response = await fetch(`${API}/limits/${adviser.id}`, {
+                method: 'PUT', headers: auth(true), body: JSON.stringify({ max_slots: value })
+            });
+            if (response.status === 401) return signOut();
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(typeof result.detail === 'string' ? result.detail : 'Could not save the limit.');
+            adviser.max_slots = value;
+            say(`${adviser.name}'s limit is now ${value}.`);
+            render();
+        } catch (error) {
+            say(error instanceof TypeError ? 'Cannot reach the server.' : error.message, true);
+            button.disabled = false;
+        }
+    }
+
+    function render() {
+        const query = byId('search').value.trim().toLowerCase();
+        const shown = advisers.filter(a => `${a.name} ${a.department || ''}`.toLowerCase().includes(query));
+        if (!shown.length) {
+            byId('results').replaceChildren(make('p', query ? 'No matching advisers.' : 'No advisers yet. Add one on the Accounts page.', 'status-msg'));
+            return;
+        }
+        const table = make('table');
+        const head = make('tr');
+        head.append(...['Adviser', 'Department', 'Students now', 'Maximum slots', ''].map(label => make('th', label)));
+        const thead = make('thead');
+        thead.append(head);
+        const tbody = make('tbody');
+        shown.forEach(adviser => {
+            const row = make('tr');
+            const name = make('td', adviser.name);
+            if (!adviser.active) name.append(' ', make('span', 'Deactivated', 'badge red'));
+            const input = make('input', undefined, 'limit-input');
+            input.type = 'number';
+            input.min = range.min;
+            input.max = range.max;
+            input.value = adviser.max_slots;
+            input.setAttribute('aria-label', `Maximum slots for ${adviser.name}`);
+            const button = make('button', 'Save', 'button button-primary');
+            button.type = 'button';
+            button.disabled = true;
+            input.addEventListener('input', () => { button.disabled = Number(input.value) === adviser.max_slots; });
+            input.addEventListener('keydown', e => { if (e.key === 'Enter' && !button.disabled) save(adviser, input, button); });
+            button.addEventListener('click', () => save(adviser, input, button));
+            const slot = make('td'); slot.append(input);
+            const actions = make('td', undefined, 'actions'); actions.append(button);
+            row.append(name, make('td', adviser.department || '\u2014'),
+                make('td', `${adviser.current_slots} of ${adviser.max_slots}${adviser.current_slots >= adviser.max_slots ? ' (full)' : ''}`),
+                slot, actions);
+            tbody.append(row);
+        });
+        table.append(thead, tbody);
+        const wrap = make('div', undefined, 'table-wrap');
+        wrap.append(table);
+        byId('results').replaceChildren(wrap);
+    }
+
+    byId('search').addEventListener('input', render);
+
+    async function load() {
+        try {
+            const response = await fetch(`${API}/limits`, { headers: auth() });
+            if (response.status === 401) return signOut();
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            advisers = data.advisers;
+            range = { min: data.min, max: data.max };
+            render();
+        } catch {
+            byId('results').replaceChildren(make('p', 'Cannot load advisers. Check that the backend is running.', 'status-msg'));
+        }
+    }
+    load();
+</script>
+<script src="dashboard.js"></script>
+</body>
+</html>

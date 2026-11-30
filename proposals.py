@@ -1,6 +1,7 @@
 """Concept proposal PDFs: a student uploads one; only allowed accounts can view it.
 
-Who can view:  the student who owns it, the adviser assigned to that student, and the admin.
+Who can view:  the student who owns it, the adviser assigned to that student, an adviser the
+student has a pending request with (so they can decide), and the admin.
 Files are saved OUTSIDE the project folder, so the web server that shows your pages
 cannot open them directly. Default: a "skillsync_uploads" folder in your home folder.
 """
@@ -64,19 +65,31 @@ def build_proposal_router(get_db_connection):
             cursor.execute("""
                 SELECT a.id FROM assignments a JOIN users u ON u.username = a.student_username
                 WHERE u.id = %s AND u.role = 'student' AND a.adviser_id = %s
-            """, (student_id, user["associated_id"]))
+                UNION ALL
+                SELECT r.id FROM adviser_requests r
+                WHERE r.student_id = %s AND r.adviser_id = %s AND r.status = 'pending'
+            """, (student_id, user["associated_id"], student_id, user["associated_id"]))
             return cursor.fetchone() is not None
         return False
+
+    def has_adviser(cursor, user):
+        """Once an adviser has accepted the student, the proposal can no longer be changed."""
+        cursor.execute("SELECT id FROM assignments WHERE student_username = %s", (user["username"],))
+        return cursor.fetchone() is not None
 
     @router.get("/mine")
     def my_proposal(user: dict = Depends(require_student)):
         with get_db_connection() as connection, connection.cursor() as cursor:
             cursor.execute("SELECT original_name, uploaded_at FROM proposal_files WHERE student_id = %s",
                            (user["id"],))
-            return {"student_id": user["id"], "file": cursor.fetchone()}
+            return {"student_id": user["id"], "file": cursor.fetchone(), "locked": has_adviser(cursor, user)}
 
     @router.put("/mine")
     async def upload_proposal(filename: str, request: Request, user: dict = Depends(require_student)):
+        with get_db_connection() as connection, connection.cursor() as cursor:
+            if has_adviser(cursor, user):
+                raise HTTPException(status_code=409,
+                                    detail="Your adviser has accepted you, so the proposal can no longer be changed.")
         # The browser sends the PDF itself as the request body.
         original_name = clean_filename(filename)
         data = bytearray()

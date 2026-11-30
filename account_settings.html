@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Account Settings | SKILLSYNC</title>
+    <link rel="stylesheet" href="design.css">
+    <link rel="stylesheet" href="app.css">
+    <style>
+        /* The card spans the page like the others; only the fields inside stay a readable width. */
+        .settings-card > :not(h2) { max-width: 600px; }
+        .settings-card + .settings-card { margin-top: 24px; }
+        .settings-card form > div + div { margin-top: 14px; }
+        .settings-card label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #374151; }
+        .settings-card .form-actions button { width: auto; min-width: 140px; padding-left: 22px; padding-right: 22px; }
+        .settings-card .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+        .settings-card .hint { margin-top: 4px; font-size: 13px; color: #6b7280; }
+        .settings-message { font-size: 14px; font-weight: 600; }
+        .settings-message.ok { color: #047857; }
+        .settings-message.error { color: #b91c1c; }
+    </style>
+</head>
+<body class="workspace antialiased">
+<div class="app-shell">
+    <!-- shell.js fills in the menu -->
+    <aside id="workspace-sidebar" class="sidebar" tabindex="-1">
+        <div class="sidebar-brand-row">
+            <a href="#" class="sidebar-brand"><img src="assets/logo.png" alt=""> <span>SKILLSYNC</span></a>
+            <button type="button" class="sidebar-collapse-toggle" data-sidebar-collapse aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+            <button type="button" class="button button-secondary sidebar-close" data-sidebar-close>Close</button>
+        </div>
+        <p class="sidebar-caption"></p>
+        <nav class="sidebar-navigation" aria-label="Main navigation"></nav>
+        <p class="sidebar-footer">Research Adviser Recommendation System</p>
+    </aside>
+    <div class="sidebar-overlay" data-sidebar-overlay hidden></div>
+
+    <div class="app-main">
+        <header class="topbar topbar-hero" style="--hero-photo: url('assets/hero.jpg')">
+            <div class="topbar-heading">
+                <button type="button" class="button button-secondary menu-toggle" data-sidebar-toggle>&#9776; <span data-sidebar-toggle-label>Menu</span></button>
+                <div class="hero-welcome">
+                    <span class="user-avatar hero-avatar"><span class="user-avatar-initials"></span></span>
+                    <div class="hero-text">
+                        <p class="hero-kicker">Welcome back,</p>
+                        <p class="hero-name"></p>
+                        <p class="hero-tagline"></p>
+                    </div>
+                </div>
+            </div>
+            <details class="account-menu" data-dropdown>
+                <summary class="account-trigger"><span class="user-avatar account-avatar"><span class="user-avatar-initials"></span></span><span class="account-name"></span><span class="account-role"></span><span class="account-mobile-label">Account</span></summary>
+                <div class="account-panel">
+                    <div class="account-panel-header"><p class="font-semibold"></p><p class="mt-1 text-sm text-gray-500" id="panelRole"></p></div>
+                </div>
+            </details>
+        </header>
+
+        <main class="page-content has-hero feature-main">
+            <header class="workspace-page-header"><div class="page-title"><h1>Account Settings</h1></div></header>
+            <div class="feature">
+
+                <section class="card settings-card" aria-labelledby="photoHeading">
+                    <h2 id="photoHeading">Profile Photo</h2>
+                    <p>JPG, PNG or WebP, up to 2 MB. Without a photo, your initials are shown.</p>
+                    <div class="profile-photo-row">
+                        <span class="user-avatar" id="photoPreview"><span class="user-avatar-initials"></span></span>
+                        <div class="profile-photo-actions">
+                            <form id="photoForm">
+                                <div>
+                                    <label for="photoInput">Choose a photo</label>
+                                    <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" required>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" id="photoUpload">Upload photo</button>
+                                    <button type="button" class="button button-secondary" id="photoRemove" hidden>Remove photo</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <p id="photoMessage" class="settings-message" role="status" style="margin-top:12px;"></p>
+                </section>
+
+                <section class="card settings-card" aria-labelledby="infoHeading">
+                    <h2 id="infoHeading">Profile Information</h2>
+                    <p>Update your name and email address. You can sign in with your username or your email.</p>
+                    <form id="infoForm" style="margin-top:16px;">
+                        <div><label for="name">Full name</label><input id="name" maxlength="255" required autocomplete="name"></div>
+                        <div><label for="email">Email</label><input id="email" type="email" maxlength="255" required autocomplete="email">
+                            <p class="hint" id="emailHint"></p></div>
+                        <div><label for="username">Username</label><input id="username" maxlength="50" disabled autocomplete="username">
+                            <p class="hint" id="usernameHint"></p></div>
+                        <div class="form-actions">
+                            <button type="submit" id="infoSave">Save</button>
+                            <span id="infoMessage" class="settings-message" role="status"></span>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="card settings-card" aria-labelledby="passwordHeading">
+                    <h2 id="passwordHeading">Update Password</h2>
+                    <p>Use a long, random password to keep your account secure.</p>
+                    <form id="passwordForm" style="margin-top:16px;">
+                        <div><label for="currentPassword">Current password</label><input id="currentPassword" type="password" maxlength="1024" required autocomplete="current-password"></div>
+                        <div><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" maxlength="128" required autocomplete="new-password">
+                            <p class="hint">At least 8 characters. Capital letters matter.</p></div>
+                        <div><label for="newPasswordRepeat">Confirm new password</label><input id="newPasswordRepeat" type="password" maxlength="128" required autocomplete="new-password"></div>
+                        <div class="form-actions">
+                            <button type="submit" id="passwordSave">Save</button>
+                            <span id="passwordMessage" class="settings-message" role="status"></span>
+                        </div>
+                    </form>
+                </section>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    // This one page serves every role.
+    const PAGE_ROLE = ['student', 'teacher', 'admin'].includes(localStorage.getItem('user_role'))
+        ? localStorage.getItem('user_role') : 'student';
+</script>
+<script src="shell.js"></script>
+<script>
+    const API = 'http://localhost:8000/api/account';
+    const byId = id => document.getElementById(id);
+    const ROLE_TEXT = {
+        student: { role: 'Student', tagline: 'Dream. Learn. Achieve.' },
+        teacher: { role: 'Adviser', tagline: 'Teach. Guide. Inspire.' },
+        admin: { role: 'Admin', tagline: 'Manage the system and keep ISATU connected.' },
+    }[PAGE_ROLE];
+    byId('panelRole').textContent = document.querySelector('.account-role').textContent = ROLE_TEXT.role;
+    document.querySelector('.hero-tagline').textContent = ROLE_TEXT.tagline;
+
+    const auth = (json, type) => ({ Authorization: `Bearer ${localStorage.getItem('token')}`,
+        ...(json ? { 'Content-Type': 'application/json' } : {}), ...(type ? { 'Content-Type': type } : {}) });
+
+    function say(id, text, isError) {
+        const node = byId(id);
+        node.textContent = text;
+        node.className = `settings-message ${text ? (isError ? 'error' : 'ok') : ''}`;
+    }
+
+    // Sends the request and returns the reply, or throws a message that is safe to show.
+    async function call(path, method, options = {}) {
+        let response;
+        try {
+            response = await fetch(`${API}${path}`, { method, ...options });
+        } catch {
+            throw new Error('Cannot reach the server. Check that the backend is running.');
+        }
+        if (response.status === 401) { signOut(); throw new Error('Please sign in again.'); }
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Something went wrong. Please try again.');
+        return data;
+    }
+
+    function initialsFor(name) {
+        const words = name.replace(/^(Prof|Dr|Engr|Mr|Ms|Mrs)\.?\s+/i, '').split(/\s+/).filter(Boolean);
+        return (words.length > 1 ? words[0][0] + words[words.length - 1][0] : name.slice(0, 2)).toUpperCase();
+    }
+
+    // ---------- Photo ----------
+    byId('photoForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const file = byId('photoInput').files[0];
+        if (!file) return;
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return say('photoMessage', 'Please choose a JPG, PNG or WebP image.', true);
+        if (file.size > 2 * 1024 * 1024) return say('photoMessage', 'The photo must be 2 MB or smaller.', true);
+        byId('photoUpload').disabled = true;
+        say('photoMessage', 'Uploading...');
+        try {
+            await call('/photo', 'PUT', { headers: auth(false, file.type), body: file });
+            byId('photoForm').reset();
+            say('photoMessage', 'Profile photo updated.');
+            await refreshAvatar();
+            byId('photoRemove').hidden = false;
+        } catch (error) { say('photoMessage', error.message, true); }
+        byId('photoUpload').disabled = false;
+    });
+
+    byId('photoRemove').addEventListener('click', async () => {
+        if (!confirm('Remove your profile photo? Your initials will be shown instead.')) return;
+        try {
+            await call('/photo', 'DELETE', { headers: auth() });
+            say('photoMessage', 'Profile photo removed.');
+            await refreshAvatar();
+            byId('photoRemove').hidden = true;
+        } catch (error) { say('photoMessage', error.message, true); }
+    });
+
+    // ---------- Name and email ----------
+    byId('infoForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        byId('infoSave').disabled = true;
+        say('infoMessage', '');
+        try {
+            const saved = await call('', 'PUT', { headers: auth(true), body: JSON.stringify({ name: byId('name').value, email: byId('email').value, username: byId('username').value }) });
+            byId('name').value = saved.name;
+            byId('email').value = saved.email;
+            byId('username').value = saved.username;
+            localStorage.setItem('username', saved.username);
+            showName(saved.name);
+            byId('photoPreview').querySelector('.user-avatar-initials').textContent = initialsFor(saved.name);
+            say('infoMessage', 'Saved.');
+        } catch (error) { say('infoMessage', error.message, true); }
+        byId('infoSave').disabled = false;
+    });
+
+    // ---------- Password ----------
+    byId('passwordForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (byId('newPassword').value !== byId('newPasswordRepeat').value) {
+            return say('passwordMessage', 'The two new passwords do not match.', true);
+        }
+        byId('passwordSave').disabled = true;
+        say('passwordMessage', '');
+        try {
+            const result = await call('/password', 'PUT', { headers: auth(true), body: JSON.stringify({
+                current_password: byId('currentPassword').value,
+                new_password: byId('newPassword').value,
+                new_password_repeat: byId('newPasswordRepeat').value,
+            }) });
+            localStorage.setItem('token', result.token); // the old token no longer works
+            byId('passwordForm').reset();
+            say('passwordMessage', 'Saved. Any other place you were signed in has been signed out.');
+        } catch (error) { say('passwordMessage', error.message, true); }
+        byId('passwordSave').disabled = false;
+    });
+
+    async function load() {
+        try {
+            const me = await call('', 'GET', { headers: auth() });
+            byId('name').value = me.name;
+            byId('email').value = me.email;
+            byId('username').value = me.username;
+            byId('username').disabled = !me.can_edit_username;
+            byId('usernameHint').textContent = me.can_edit_username
+                ? 'You sign in with this or your email. It cannot contain "@".'
+                : 'Your username can only be changed by the admin.';
+            byId('emailHint').textContent = me.email_ending ? `Must end with ${me.email_ending}` : '';
+            showName(me.name);
+            byId('photoPreview').querySelector('.user-avatar-initials').textContent = initialsFor(me.name);
+            byId('photoRemove').hidden = !me.has_photo;
+        } catch (error) { say('infoMessage', error.message, true); }
+    }
+    load();
+</script>
+</body>
+</html>

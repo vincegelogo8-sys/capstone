@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>History | SKILLSYNC</title>
+    <link rel="stylesheet" href="design.css">
+    <link rel="stylesheet" href="app.css">
+    <style>
+        .feature .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+        .feature .tabs button, .feature .chips button { border: 1px solid #cbd5e1; background: #fff; color: #0b1f55; border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 13px; cursor: pointer; }
+        .feature .tabs button[aria-current="true"], .feature .chips button[aria-current="true"] { background: #0b1f55; color: #fff; border-color: #0b1f55; }
+        .feature .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+        .feature .chips .label { font-size: 13px; font-weight: 700; color: #475569; min-width: 62px; }
+        .feature .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 12px 0; }
+        .feature .summary div { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; }
+        .feature .summary dt { font-size: 13px; color: #475569; }
+        .feature .summary dd { margin: 4px 0 0; font-size: 24px; font-weight: 700; }
+        .feature .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 12px 0; }
+        .feature .filters label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: #334155; }
+        .feature .filters button { width: auto; margin: 0; }
+        .feature td, .feature th { white-space: nowrap; }
+        .feature td.wrap { white-space: normal; min-width: 180px; }
+        .feature .pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; font-size: 14px; }
+        .feature .pager button:disabled { opacity: .4; cursor: default; }
+        .badge.grey { background: #f1f5f9; color: #475569; }
+    </style>
+</head>
+<body class="workspace antialiased">
+<div class="app-shell">
+    <!-- shell.js fills in the menu -->
+    <aside id="workspace-sidebar" class="sidebar" tabindex="-1">
+        <div class="sidebar-brand-row">
+            <a href="#" class="sidebar-brand"><img src="assets/logo.png" alt=""> <span>SKILLSYNC</span></a>
+            <button type="button" class="sidebar-collapse-toggle" data-sidebar-collapse aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+            <button type="button" class="button button-secondary sidebar-close" data-sidebar-close>Close</button>
+        </div>
+        <p class="sidebar-caption"></p>
+        <nav class="sidebar-navigation" aria-label="Main navigation"></nav>
+        <p class="sidebar-footer">Research Adviser Recommendation System</p>
+    </aside>
+    <div class="sidebar-overlay" data-sidebar-overlay hidden></div>
+
+    <div class="app-main">
+        <header class="topbar topbar-hero" style="--hero-photo: url('assets/hero.jpg')">
+            <div class="topbar-heading">
+                <button type="button" class="button button-secondary menu-toggle" data-sidebar-toggle>&#9776; <span data-sidebar-toggle-label>Menu</span></button>
+                <div class="hero-welcome">
+                    <span class="user-avatar hero-avatar"><span class="user-avatar-initials"></span></span>
+                    <div class="hero-text">
+                        <p class="hero-kicker">Welcome back,</p>
+                        <p class="hero-name"></p>
+                        <p class="hero-tagline"></p>
+                    </div>
+                </div>
+            </div>
+            <details class="account-menu" data-dropdown>
+                <summary class="account-trigger"><span class="user-avatar account-avatar"><span class="user-avatar-initials"></span></span><span class="account-name"></span><span class="account-role"></span><span class="account-mobile-label">Account</span></summary>
+                <div class="account-panel">
+                    <div class="account-panel-header"><p class="font-semibold"></p><p class="mt-1 text-sm text-gray-500" id="panelRole"></p></div>
+                </div>
+            </details>
+        </header>
+
+        <main class="page-content has-hero feature-main">
+            <header class="workspace-page-header"><div class="page-title"><h1>History</h1></div></header>
+            <div class="feature">
+                <div class="card">
+                    <h2>History</h2>
+                    <p>Every proposal, student and adviser record in the system, plus login activity, newest first. This page is read only.</p>
+                    <div class="tabs" id="tabs" role="tablist"></div>
+                    <div id="extra"></div>
+                    <div id="filters"></div>
+                    <div id="results" aria-live="polite"><p class="status-msg">Loading...</p></div>
+                    <div class="pager">
+                        <button type="button" class="button button-primary" id="prevPage">Previous</button>
+                        <span id="pageText"></span>
+                        <button type="button" class="button button-primary" id="nextPage">Next</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    const PAGE_ROLE = 'admin';
+</script>
+<script src="shell.js"></script>
+<script src="proposal-view.js"></script>
+<script>
+    const API = 'http://localhost:8000/api/admin/history';
+    const byId = id => document.getElementById(id);
+    const TABS = [['proposals', 'Research Proposals'], ['students', 'Students'], ['faculty', 'Advisers'], ['logins', 'Login Activity']];
+    const EVENT_LABEL = { login: 'Logged in', logout: 'Logged out', failed: 'Failed attempt' };
+    const EVENT_BADGE = { login: 'badge', logout: 'badge grey', failed: 'badge red' };
+    const state = { tab: 'proposals', page: 1, course: '', section: '', q: '', role: '', event: '', from: '', to: '' };
+    let data = null;
+
+    byId('panelRole').textContent = document.querySelector('.account-role').textContent = 'Admin';
+    document.querySelector('.hero-tagline').textContent = 'Manage the system and keep ISATU connected.';
+
+    // textContent keeps names typed by users from being run as HTML.
+    function make(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+    }
+    const auth = () => ({ Authorization: `Bearer ${localStorage.getItem('token')}` });
+    const dash = value => (value === null || value === undefined || value === '') ? '\u2014' : value;
+    const when = iso => new Date(iso).toLocaleString('en-PH', { timeZone: 'Asia/Manila', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' });
+
+    function button(label, current, onClick) {
+        const b = make('button', label);
+        b.type = 'button';
+        if (current) b.setAttribute('aria-current', 'true');
+        b.addEventListener('click', onClick);
+        return b;
+    }
+
+    function drawTabs() {
+        byId('tabs').replaceChildren(...TABS.map(([name, label]) =>
+            button(`${label} (${data ? data.totals[name] : '...'})`, state.tab === name, () => {
+                Object.assign(state, { tab: name, page: 1, course: '', section: '', q: '', role: '', event: '', from: '', to: '' });
+                load();
+            })));
+    }
+
+    function chipRow(title, options, counts, current, total, onPick) {
+        const row = make('div', undefined, 'chips');
+        row.append(make('span', title, 'label'), button(`All (${total})`, current === '', () => onPick('')));
+        options.forEach(o => row.append(button(`${data.course_codes[o] || o} (${counts[o] ?? 0})`, current === o, () => onPick(o))));
+        return row;
+    }
+
+    function drawFilters() {
+        const box = byId('filters'), extra = byId('extra');
+        box.replaceChildren(); extra.replaceChildren();
+        if (state.tab === 'faculty') {
+            extra.append(make('p', 'Advisers are not tied to a course, so their students are counted per course instead.'));
+        } else if (state.tab !== 'logins') {
+            const courses = Object.keys(data.course_counts);
+            box.append(chipRow('Course', courses, data.course_counts, state.course, data.all_count, c => { Object.assign(state, { course: c, section: '', page: 1 }); load(); }));
+            if (state.course) {
+                const sections = Object.keys(data.section_counts);
+                const total = Object.values(data.section_counts).reduce((a, b) => a + b, 0);
+                const row = chipRow('Section', sections, data.section_counts, state.section, total, s => { Object.assign(state, { section: s, page: 1 }); load(); });
+                box.append(row);
+            }
+        }
+    }
+
+    function cell(row, value, cls) { row.append(make('td', String(dash(value)), cls)); }
+
+    function drawTable() {
+        const rows = data.rows;
+        const codes = Object.values(data.course_codes);
+        const heads = {
+            proposals: ['Proposal file', 'Student', 'Course', 'Section', 'Adviser', 'Uploaded', ''],
+            students: ['Name', 'Email', 'Student number', 'Course', 'Year', 'Section', 'Proposal', 'Adviser', 'Status'],
+            faculty: ['Name', 'Email', 'Department', ...codes.map(c => `${c} students`), 'Slots used', 'All assignments', 'Status'],
+            logins: ['Time', 'Name', 'Email', 'Role', 'Event', 'IP address', 'Device', 'Note'],
+        }[state.tab];
+        if (!rows.length) {
+            byId('results').replaceChildren(make('p', state.tab === 'logins' ? 'No login activity found.' : 'No records found.', 'status-msg'));
+            return;
+        }
+        const head = make('tr'); head.append(...heads.map(h => make('th', h)));
+        const thead = make('thead'); thead.append(head);
+        const tbody = make('tbody');
+        rows.forEach(r => {
+            const tr = make('tr');
+            const code = c => data.course_codes[c] || c;
+            const status = active => { const td = make('td'); td.append(make('span', active ? 'Active' : 'Deactivated', active ? 'badge' : 'badge red')); tr.append(td); };
+            if (state.tab === 'proposals') {
+                cell(tr, r.title, 'wrap'); cell(tr, r.student); cell(tr, r.course && code(r.course)); cell(tr, r.section);
+                cell(tr, r.adviser || 'None'); cell(tr, r.at);
+                const td = make('td'); const v = make('button', 'View PDF', 'button button-secondary'); v.type = 'button';
+                v.addEventListener('click', () => viewProposal(r.student_id)); td.append(v); tr.append(td);
+            } else if (state.tab === 'students') {
+                cell(tr, r.name); cell(tr, r.email); cell(tr, r.student_number); cell(tr, code(r.course)); cell(tr, r.year_level); cell(tr, r.section);
+                cell(tr, r.has_proposal ? 'Uploaded' : 'None'); cell(tr, r.has_adviser ? 'Assigned' : 'None'); status(r.active);
+            } else if (state.tab === 'faculty') {
+                cell(tr, r.name); cell(tr, r.email); cell(tr, r.department);
+                codes.forEach(c => cell(tr, r.by_course[c]));
+                cell(tr, `${r.current_slots} / ${r.max_slots}`); cell(tr, r.total); status(r.active);
+            } else {
+                cell(tr, when(r.at)); cell(tr, r.name); cell(tr, r.email);
+                cell(tr, r.role === 'teacher' ? 'Adviser' : r.role === 'student' ? 'Student' : r.role);
+                const td = make('td'); td.append(make('span', EVENT_LABEL[r.event] || r.event, EVENT_BADGE[r.event] || 'badge grey')); tr.append(td);
+                cell(tr, r.ip_address); cell(tr, r.device); cell(tr, r.note, 'wrap');
+            }
+            tbody.append(tr);
+        });
+        const table = make('table'); table.append(thead, tbody);
+        const wrap = make('div', undefined, 'table-wrap'); wrap.append(table);
+        byId('results').replaceChildren(wrap);
+    }
+
+    async function load() {
+        drawTabs();
+        const params = new URLSearchParams({ page: state.page });
+        const map = { course: state.course, section: state.section, q: state.q, role: state.role, event: state.event, date_from: state.from, date_to: state.to };
+        Object.entries(map).forEach(([k, v]) => { if (v) params.set(k, v); });
+        try {
+            const response = await fetch(`${API}/${state.tab}?${params}`, { headers: auth() });
+            if (response.status === 401) return signOut();
+            if (!response.ok) throw new Error();
+            data = await response.json();
+            state.page = data.page;
+            drawTabs(); drawFilters(); drawTable();
+            byId('pageText').textContent = `Page ${data.page} of ${data.pages} \u00b7 ${data.total} record${data.total === 1 ? '' : 's'}`;
+            document.querySelector('.pager').hidden = state.tab === 'logins';  // latest 10 only, one page
+            byId('prevPage').disabled = data.page <= 1;
+            byId('nextPage').disabled = data.page >= data.pages;
+        } catch {
+            byId('results').replaceChildren(make('p', 'Cannot load history. Check that the backend is running.', 'status-msg'));
+        }
+    }
+
+    byId('prevPage').addEventListener('click', () => { state.page--; load(); });
+    byId('nextPage').addEventListener('click', () => { state.page++; load(); });
+    load();
+</script>
+<script src="dashboard.js"></script>
+</body>
+</html>

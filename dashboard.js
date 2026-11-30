@@ -25,17 +25,28 @@ function assignmentItem(a) {
     return item;
 }
 
-function timelineGroups(assignments) {
+function requestItem(r) {
+    const item = element('li', undefined, 'timeline-item');
+    const meta = element('p', undefined, 'timeline-meta');
+    const who = PAGE_ROLE === 'student' ? r.adviser_name
+        : PAGE_ROLE === 'admin' ? `${r.student_name} · ${r.adviser_name}` : r.student_name;
+    const time = new Date(r.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    meta.textContent = `${who} · ${r.status[0].toUpperCase() + r.status.slice(1)} · ${time}`;
+    item.append(element('p', r.project_title || 'Untitled project', 'timeline-title'), meta);
+    return item;
+}
+
+function timelineGroups(rows, makeItem = assignmentItem, dateField = 'assigned_at') {
     const groups = new Map();
-    assignments.forEach(a => {
-        const label = dayLabel(new Date(a.assigned_at));
+    rows.forEach(a => {
+        const label = dayLabel(new Date(a[dateField]));
         if (!groups.has(label)) groups.set(label, []);
         groups.get(label).push(a);
     });
     return [...groups].map(([label, list]) => {
         const group = element('li', undefined, 'timeline-group');
         const items = element('ul');
-        items.append(...list.map(assignmentItem));
+        items.append(...list.map(makeItem));
         group.append(element('h4', label), items);
         return group;
     });
@@ -65,9 +76,11 @@ function fillDashboard(data) {
     const assignments = data.assignments;
     if (!document.querySelector('.dash-grid')) return;
 
-    // Proposals and requests are not stored by the system yet, so they are zero.
-    ['Research Proposals', 'Pending Requests', 'Awaiting Analysis', 'Proposals without an adviser']
+    const requests = data.requests || [];
+    // Proposals are not counted by the system yet, so they are zero.
+    ['Research Proposals', 'Awaiting Analysis', 'Proposals without an adviser']
         .forEach(label => setTile(label, 0));
+    setTile('Pending Requests', requests.filter(r => r.status === 'pending').length);
     setTile('Active Assignments', assignments.length);
 
     if (PAGE_ROLE === 'teacher') {
@@ -88,8 +101,11 @@ function fillDashboard(data) {
         if (heading === 'Recent Assignments') {
             list.replaceChildren(...timelineGroups(assignments.slice(0, 3)));
             if (!assignments.length) list.append(emptyText('No assignments yet.'));
+        } else if (heading === 'Recent Requests') {
+            list.replaceChildren(...timelineGroups(requests.slice(0, 3), requestItem, 'created_at'));
+            if (!requests.length) list.append(emptyText('No requests yet.'));
         } else {
-            list.replaceChildren(emptyText(heading === 'Recent Requests' ? 'No requests yet.' : 'No proposals yet.'));
+            list.replaceChildren(emptyText('No proposals yet.'));
         }
     });
 
@@ -97,18 +113,19 @@ function fillDashboard(data) {
     document.querySelectorAll('.dash-tile dt a').forEach(link => {
         const label = link.textContent.trim();
         if (label === 'Active Assignments') link.onclick = () => document.getElementById('all-assignments-modal')?.showModal();
+        if (label === 'Pending Requests') link.href = 'requests.html';
         if (PAGE_ROLE === 'admin' && label === 'Student Accounts') link.href = 'accounts.html';
         if (PAGE_ROLE === 'admin' && label === 'Faculty Accounts') link.href = 'accounts.html#teacher';
     });
 }
 
-function fillModals(assignments) {
+function fillModals(assignments, requests = []) {
     document.querySelectorAll('dialog.list-modal').forEach(dialog => {
-        const isAssignments = dialog.id === 'all-assignments-modal';
+        const rows = { 'all-assignments-modal': assignments, 'all-requests-modal': requests }[dialog.id] || [];
         const list = element('ul');
-        if (isAssignments) list.append(...assignments.map(assignmentItem));
+        list.append(...rows.map(dialog.id === 'all-requests-modal' ? requestItem : assignmentItem));
         if (!list.children.length) list.append(emptyText('Nothing to show yet.'));
-        dialog.querySelector('.list-modal-count').textContent = `(${isAssignments ? assignments.length : 0})`;
+        dialog.querySelector('.list-modal-count').textContent = `(${rows.length})`;
         dialog.querySelector('.list-modal-body').replaceChildren(list);
     });
 }
@@ -123,7 +140,7 @@ async function loadDashboard() {
         const data = await response.json();
         showName(data.name);
         fillDashboard(data);
-        fillModals(data.assignments);
+        fillModals(data.assignments, data.requests);
     } catch {
         document.querySelectorAll('.timeline').forEach(list =>
             list.replaceChildren(emptyText('Cannot reach the server. Check that the backend is running.')));

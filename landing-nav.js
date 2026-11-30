@@ -23,7 +23,10 @@ highlightSection();
 
 // 2. If someone is already signed in, show "Dashboard" instead of "Login".
 const dashboards = { student: 'student_dashboard.html', teacher: 'teacher_dashboard.html', admin: 'admin_dashboard.html' };
-const home = localStorage.getItem('token') && dashboards[localStorage.getItem('user_role')];
+// The admin landing page only offers the admin dashboard, and the public one never offers it.
+const adminPage = document.body.dataset.portal === 'admin';
+const role = localStorage.getItem('user_role');
+const home = localStorage.getItem('token') && (adminPage ? role === 'admin' : role !== 'admin') && dashboards[role];
 
 if (home) {
     const login = document.querySelector('.landing-login');

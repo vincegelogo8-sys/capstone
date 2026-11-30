@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends
 
 from admin_routes import current_user_dependency
+from requests_routes import list_requests
 
 
 def build_dashboard_router(get_db_connection):
@@ -16,6 +17,8 @@ def build_dashboard_router(get_db_connection):
         """
         data = {"name": user["username"]}
         with get_db_connection() as connection, connection.cursor() as cursor:
+            cursor.execute("SELECT full_name FROM users WHERE id = %s", (user["id"],))
+            data["name"] = (cursor.fetchone() or {}).get("full_name") or user["username"]
             where, values = "", ()
             if user["role"] == "student":
                 where, values = " WHERE a.student_username = %s", (user["username"],)
@@ -36,6 +39,7 @@ def build_dashboard_router(get_db_connection):
                 data["deactivated"] = {role: count(role, "inactive") for role in ("student", "teacher")}
             cursor.execute(query + where + " ORDER BY a.assigned_at DESC, a.id DESC", values)
             data["assignments"] = cursor.fetchall()
+            data["requests"] = list_requests(cursor, user)
         return data
 
     return router

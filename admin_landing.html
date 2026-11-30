@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKILLSYNC | Administrator Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="design.css">
+</head>
+<body class="landing" data-portal="admin">
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <div id="home" class="landing-hero">
+        <img src="assets/hero.jpg" alt="" class="landing-photo">
+        <div class="landing-shade" aria-hidden="true"></div>
+
+        <header class="landing-header landing-container">
+            <a href="#home" class="landing-brand" aria-label="SKILLSYNC home">
+                <img src="assets/logo.png" alt="">
+                <span>
+                    <span class="landing-brand-name"><strong>SKILL</strong>SYNC</span>
+                    <span class="landing-brand-note">Administrator Portal</span>
+                </span>
+            </a>
+            <nav class="landing-nav" aria-label="Main navigation">
+                <a href="#home" aria-current="page">Home</a>
+                <a href="#contact">Sign in</a>
+                <a href="admin_login.html" class="landing-login">Login</a>
+            </nav>
+        </header>
+
+        <div id="main-content" class="landing-copy landing-container" tabindex="-1">
+            <h1>SKILLSYNC Administrator Portal</h1>
+            <p>Manage student and adviser accounts, set advisory limits, review adviser requests and assignments, and keep a record of system activity.</p>
+        </div>
+    </div>
+
+    <main>
+        <section class="landing-features landing-container" aria-label="What administrators can do">
+            <article class="landing-card">
+                <span class="landing-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h11l6 6v20H8z"/><path d="M19 3v6h6"/><path d="M12 14h9M12 18h9M12 22h6"/></svg>
+                </span>
+                <h2>Accounts and Limits</h2>
+                <p>Create student and adviser accounts and set how many students each adviser can take.</p>
+            </article>
+            <article class="landing-card">
+                <span class="landing-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="14" height="14" rx="2"/><path d="M13 13h6v6h-6z"/><path d="M12 5v4M16 5v4M20 5v4M12 23v4M16 23v4M20 23v4M5 12h4M5 16h4M5 20h4M23 12h4M23 16h4M23 20h4"/></svg>
+                </span>
+                <h2>Requests and Assignments</h2>
+                <p>Follow adviser requests from pending to accepted and see who advises whom.</p>
+            </article>
+            <article class="landing-card">
+                <span class="landing-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5v21M10 26h12M6 9h20"/><path d="M6 9 2 18a4 4 0 0 0 8 0zM26 9l-4 9a4 4 0 0 0 8 0z"/></svg>
+                </span>
+                <h2>History</h2>
+                <p>Browse every proposal, student and adviser record, plus login activity.</p>
+            </article>
+        </section>
+
+        
+
+        <section id="contact" class="landing-contact">
+            <div class="landing-contact-inner landing-container">
+                <div>
+                    <p class="landing-eyebrow">Administrators only</p>
+                    <h2>Sign in to manage SKILLSYNC.</h2>
+                    <p class="landing-body">This area is for administrators. Students and advisers sign in on the regular SKILLSYNC page.</p>
+                </div>
+                <a href="admin_login.html" class="landing-contact-link">Administrator login</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="landing-footer landing-container">
+        <p>&copy; 2026 SKILLSYNC</p>
+        <p><a href="landing.html">Student &amp; adviser site</a></p>
+    </footer>
+<script src="landing-nav.js"></script>
+</body>
+</html>

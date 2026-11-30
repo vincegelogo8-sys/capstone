@@ -24,4 +24,4 @@ with get_db_connection() as connection, connection.cursor() as cursor:
     else:
         cursor.execute("INSERT INTO users (username, password, role) VALUES (%s, %s, 'admin')", (username, hash_password(password)))
     connection.commit()
-print("Admin account saved. Sign in at login.html")
+print("Admin account saved. Sign in at admin_login.html")
